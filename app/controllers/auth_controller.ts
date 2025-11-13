@@ -43,6 +43,7 @@ export default class AuthController {
             const token = await auth.use('api').createToken(user)
 
             return {
+                message: "Login successful",
                 user: user,
                 token
             }

@@ -42,11 +42,11 @@ export default class AuthController {
 
             const token = await auth.use('api').createToken(user)
 
-            return {
+            return response.json({
                 message: "Login successful",
                 user: user,
                 token
-            }
+            })
         } catch (error) {
             console.log(error)
             if (error.code === 'E_INVALID_CREDENTIALS') {

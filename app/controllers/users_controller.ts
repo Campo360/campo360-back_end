@@ -26,4 +26,21 @@ export default class UsersController {
             return response.status(500).json({ message: 'Erro ao criar usuário', error })
         }
     }
+
+    async destroy({ params, response, auth }: HttpContext) {
+        try {
+            const authUser = auth.user
+            if (!authUser) {
+                return response.unauthorized({ message: 'Usuário não autenticado' })
+            }
+
+            const user = await User.findOrFail(params.id)
+            await user.delete()
+
+            return response.ok({ message: `Usuário ${user.fullName} excluído com sucesso` })
+        } catch (error) {
+            console.log(error)
+            return response.status(500).json({ message: 'Erro ao deletar usuário', error })
+        }
+    }
 }

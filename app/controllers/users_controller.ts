@@ -1,5 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import { createUserValidator } from '../../validators/user.js'
+import { createUserValidator, updateUserValidator } from '../../validators/user.js'
 import User from '#models/user'
 
 export default class UsersController {
@@ -20,10 +20,10 @@ export default class UsersController {
 
             const user = await User.create({ ...payload, profileType: payload.profile_type })
 
-            return response.status(201).json(user)
+            return response.created(user)
         } catch (error) {
             console.log(error)
-            return response.status(500).json({ message: 'Erro ao criar usuário', error })
+            return response.internalServerError({ message: 'Erro ao deletar usuário', error })
         }
     }
 
@@ -40,7 +40,49 @@ export default class UsersController {
             return response.ok({ message: `Usuário ${user.fullName} excluído com sucesso` })
         } catch (error) {
             console.log(error)
-            return response.status(500).json({ message: 'Erro ao deletar usuário', error })
+            return response.internalServerError({ message: 'Erro ao deletar usuário', error })
+        }
+    }
+
+    async update({ request, response, params, auth }: HttpContext) {
+        const userAuth = auth.user
+
+        if (!userAuth) {
+            return response.unauthorized({ message: 'Usuário não autenticado' })
+        }
+
+        if (userAuth.id == params.id) {
+            return response.abort({ message: 'Você não tem permissão para alterar o seu usuário' })
+        }
+
+        const user = await User.findOrFail(params.id)
+
+        try {
+            const payload = await updateUserValidator.validate(request.all())
+
+            user.merge({ ...payload, profileType: payload.profile_type })
+
+            await user.save()
+
+            return response.ok(user)
+        } catch (error) {
+            console.log(error)
+            return response.status(400).json({ message: 'Erro ao atualizar o usuário', error })
+        }
+    }
+
+    async show({ response, params }: HttpContext) {
+        try {
+            const user = await User.findOrFail(params.id)
+
+            return response.ok({
+                id: user.id,
+                fullName: user.fullName,
+                email: user.email,
+                profileType: user.profileType
+            })
+        } catch (error) {
+            return response.status(404).json({ message: 'Usuário não encontrado', error })
         }
     }
 }

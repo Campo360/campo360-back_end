@@ -6,8 +6,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "node build/bin/server.js",
-    "migrate": "node ace migration:run",
     "build": "node ace build",
+    "migrate": "node ace migration:run",
     "dev": "node ace serve --hmr",
     "test": "node ace test",
     "lint": "eslint .",

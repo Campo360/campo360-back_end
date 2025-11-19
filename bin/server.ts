@@ -34,6 +34,12 @@ new Ignitor(APP_ROOT, { importer: IMPORTER })
     app.booting(async () => {
       await import('#start/env')
     })
+
+    app.booted(async () => {
+      const { runMigrations } = await import('#start/migrate')
+      await runMigrations()
+    })
+
     app.listen('SIGTERM', () => app.terminate())
     app.listenIf(app.managedByPm2, 'SIGINT', () => app.terminate())
   })

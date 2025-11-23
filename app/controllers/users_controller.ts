@@ -13,7 +13,11 @@ export default class UsersController {
                 return response.status(400).json({ message: 'Usuário já existe' })
             }
 
-            const user = await User.create({ ...payload, profileType: payload.profile_type })
+            const user = await User.create({ 
+                ...payload, 
+                email: payload.email.toLowerCase(),
+                profileType: payload.profile_type 
+            })
 
             return response.created(user)
         } catch (error) {

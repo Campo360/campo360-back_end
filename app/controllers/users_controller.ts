@@ -3,15 +3,10 @@ import { createUserValidator, updateUserValidator } from '../../validators/user.
 import User from '#models/user'
 
 export default class UsersController {
-    async store({ request, response, auth }: HttpContext) {
+    async store({ request, response }: HttpContext) {
         try {
             const data = request.all()
             const payload = await createUserValidator.validate(data)
-
-            const authUser = auth.user
-            if (!authUser) {
-                return response.unauthorized({ message: 'Usuário não autenticado' })
-            }
 
             const userExist = await User.findBy('email', data.email)
             if (userExist) {
@@ -23,7 +18,7 @@ export default class UsersController {
             return response.created(user)
         } catch (error) {
             console.log(error)
-            return response.internalServerError({ message: 'Erro ao deletar usuário', error })
+            return response.internalServerError({ message: 'Erro ao criar usuário', error })
         }
     }
 

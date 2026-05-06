@@ -1,8 +1,9 @@
 import { DateTime } from 'luxon'
-import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column, computed, hasMany } from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import Loss from './loss.js'
 import User from './user.js'
+import type { CultureStatus } from '../constants/culture_status.js'
 
 export default class Culture extends BaseModel {
   @column({ isPrimary: true })
@@ -21,16 +22,20 @@ export default class Culture extends BaseModel {
   declare area: number
 
   @column.date()
-  declare plantingData: DateTime
+  declare plantingDate: DateTime
 
   @column()
   declare harvestDays: number
 
-  @column.date()
-  declare estimatedHarvestDate: DateTime
+  @computed()
+  public get estimatedHarvestDate() {
+    return this.plantingDate.plus({
+      days: this.harvestDays,
+    })
+  }
 
   @column()
-  declare status: string
+  declare status: CultureStatus
 
   @hasMany(() => Loss)
   declare losses: HasMany<typeof Loss>

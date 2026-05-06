@@ -1,84 +1,93 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import Culture from '#models/culture'
+import { CultureService } from '#services/culture_service'
+import { createCultureValidator, updateCultureValidator } from '../../validators/culture.js'
+import { DateTime } from 'luxon'
 
 export default class CulturesController {
-    async store({ request, response }: HttpContext) {
+    async store({ request, response, auth }: HttpContext) {
+        const user = auth.user
+
+        if(!user) {
+            return response.unauthorized({ message: 'Usuário não autenticado'})
+        }
+
         try {
-            const data = request.all()
+            const data = request.only([
+                'cultureName', 
+                'area', 
+                'plantingDate',
+                'status'
+            ])
 
-            const cultureExist = await Culture.findBy('culture_name', data.culture_name)
+            const payload = await createCultureValidator.validate(data)
 
-            if (cultureExist) {
-                return response.status(400).json({ message: 'Cultura já existe com o mesmo nome' })
-            }
-
-            const culture = await Culture.create({
-                cultureName: data.cultureName,
-                area: data.area,
-                plantingData: data.plantingData,
-                status: data.status
+            const culture = await CultureService.create({
+                ...payload,
+                plantingDate: DateTime.fromJSDate(payload.plantingDate),
+                userId: user.id
             })
 
             return response.created(culture)
         } catch (error: any) {
-            console.log(error)
+            if(error.message === 'CULTURE_ALREADY_EXISTS') {
+                return response.badRequest({ message: 'Cultura já existe com o mesmo nome'})
+            }
+
             return response.internalServerError({ message: 'Erro ao criar cultura', error })
         }
     }
 
     async destroy({ params, response, auth }: HttpContext) {
-        try {
-            const authUser = auth.user
-            if (!authUser) {
-                return response.unauthorized({ message: 'Usuário não autenticado' })
-            }
-
-            const culture = await Culture.findByOrFail(params.id)
-            await culture.delete()
-
-            return response.ok({ message: `Cultura ${culture.cultureName} excluída com suceeso` })
-        } catch (error: any) {
-            console.log(error)
-            return response.internalServerError({ message: 'Erro ao deletar cultura', error })
-        }
-    }
-
-    async update({ request, response, params, auth }: HttpContext) {
-        const userAuth = auth.user
+        const user = auth.user
         
-        if (!userAuth) {
+        if (!user) {
             return response.unauthorized({ message: 'Usuário não autenticado' })
         }
 
-        const culture = await Culture.findByOrFail(params.id)
+        const culture = await CultureService.delete(params.id, user.id)
         
-        try {
-            const payload = request.all()
-
-            culture.merge({ ...payload })
-
-            await culture.save()
-
-            return response.ok(culture)
-        } catch (error: any) {
-            console.log(error)
-            return response.internalServerError({ message: 'Erro ao atualizar cultura' })
-        }
+        return response.ok({ message: `Cultura ${culture.cultureName} excluída com suceeso` })
     }
 
-    async show({ response, params }: HttpContext) {
-        try {
-            const culture = await Culture.findByOrFail(params.id)
-
-            return response.ok({
-                cultureName: culture.cultureName,
-                area: culture.area,
-                plantingData: culture.plantingData,
-                status: culture.status
-            })
-        } catch (error: any) {
-            console.log(error)
-            return response.status(404).json({ message: 'Cultura não encontrada', error})
+    async update({ request, response, params, auth }: HttpContext) {
+        const user = auth.user
+        
+        if (!user) {
+            return response.unauthorized({ message: 'Usuário não autenticado' })
         }
+
+        const data = request.only([
+            'cultureName',
+            'area',
+            'plantingDate',
+            'status'
+        ])
+
+        const payload = await updateCultureValidator.validate(data)
+        
+        const culture = await CultureService.update(
+            params.id, 
+            user.id, 
+            {
+                ...payload,
+                plantingDate: payload.plantingDate 
+                ? DateTime.fromJSDate(payload.plantingDate) 
+                : undefined
+            }
+        )
+        
+        return response.ok(culture)
+    }
+
+    async show({ response, params, auth }: HttpContext) {
+        const user = auth.user
+
+        if(!user) {
+            return response.unauthorized({ message: 'Usuário não autenticado'})
+        }
+
+        const culture = await CultureService.findById(params.id, user.id)
+
+        return response.ok(culture)
     }
 }

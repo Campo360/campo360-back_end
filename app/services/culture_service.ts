@@ -54,13 +54,4 @@ export class CultureService {
       .where('user_id', userId)
       .firstOrFail()
   }
-
-  public static async calculateEstimateHarvestDate(id: number, userId: number) {
-    const culture = await Culture.query()
-      .where('id', id)
-      .where('user_id', userId)
-      .firstOrFail()
-    
-      return culture.plantingDate.plus({ days: culture.harvestDays})
-  }
 }

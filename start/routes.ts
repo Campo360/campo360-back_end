@@ -10,18 +10,17 @@
 import CulturesController from '#controllers/cultures_controller'
 import UsersController from '#controllers/users_controller'
 import router from '@adonisjs/core/services/router'
+import { middleware } from './kernel.js'
 
 const AuthController = () => import('#controllers/auth_controller')
 
 router.group(() => {
- // Login e logout
-  router.post('login', [AuthController, 'login'])
-  router.post('logout', [AuthController, 'logout'])
+  router.post('/login', [AuthController, 'login'])
+}).prefix('api/v1')
 
+router.group(() => {
+  router.post('/logout', [AuthController, 'logout'])
 
-  // Usuários
-  router.resource('users', UsersController).apiOnly()
-
-  // Culturas
-  router.resource('cultures', CulturesController).apiOnly()
-})
+  router.resource('/users', UsersController).apiOnly()
+  router.resource('/cultures', CulturesController).apiOnly()
+}).prefix('/api/v1').use(middleware.auth())

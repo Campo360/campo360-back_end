@@ -16,6 +16,7 @@ export default class CulturesController {
                 'cultureName', 
                 'area', 
                 'plantingDate',
+                'harvestDays',
                 'status'
             ])
 
@@ -60,6 +61,7 @@ export default class CulturesController {
             'cultureName',
             'area',
             'plantingDate',
+            'harvestDays',
             'status'
         ])
 

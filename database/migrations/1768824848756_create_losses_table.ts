@@ -9,7 +9,7 @@ export default class extends BaseSchema {
       table.integer('culture_id').unsigned().references('id').inTable('cultures').onDelete('CASCADE')
       table.date('loss_date')
       table.decimal('quantity')
-      table.string('cause')
+      table.string('cause').nullable()
       table.text('observations')
       table.timestamp('created_at')
       table.timestamp('updated_at')

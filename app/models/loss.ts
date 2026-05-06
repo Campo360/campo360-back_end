@@ -23,7 +23,10 @@ export default class Loss extends BaseModel {
   declare cause: string
 
   @column()
-  declare observations: string
+  declare unit: string
+
+  @column()
+  declare observations: string | null
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

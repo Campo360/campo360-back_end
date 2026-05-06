@@ -12,9 +12,9 @@ export const createLossValidator = vine.compile(
 
     cause: vine.enum(LOSS_CAUSES),
 
-    unit: vine.string().trim().minLength(1).maxLength(30),
+    unit: vine.enum(LOSS_UNITS),
 
-    observations: vine.enum(LOSS_UNITS),
+    observations: vine.string().trim().maxLength(1000).optional(),
   })
 )
 
@@ -28,8 +28,8 @@ export const updateLossValidator = vine.compile(
 
     cause: vine.enum(LOSS_CAUSES).optional(),
 
-    unit: vine.string().trim().minLength(1).maxLength(30).optional(),
+    unit: vine.enum(LOSS_UNITS),
 
-    observations: vine.enum(LOSS_UNITS),
+    observations: vine.string().trim().maxLength(1000).optional(),
   })
 )

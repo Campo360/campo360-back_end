@@ -14,7 +14,7 @@ export default class AuthController {
             const { email, password } = request.only(['email', 'password'])
 
             if (redisStatus == 'ok') {
-                //Limiter para penalizar tentativas falhas
+                // Limiter para penalizar tentativas falhas
                 const loginLimiter = limiter.use({
                     requests: 5,
                     duration: '1 min',
@@ -36,7 +36,7 @@ export default class AuthController {
 
                 user = verifiedUser
             } else {
-                //Verifica as credenciais diretamente caso o Redis esteja offline
+                // Verifica as credenciais diretamente caso o Redis esteja offline
                 user = await User.verifyCredentials(email.toLowerCase(), password)
             }
 
@@ -47,7 +47,7 @@ export default class AuthController {
                 user: user,
                 token
             })
-        } catch (error) {
+        } catch (error: any) {
             console.log(error)
             if (error.code === 'E_INVALID_CREDENTIALS') {
                 return response.badRequest({ message: 'Usuário ou senha inválidos' })
@@ -60,7 +60,7 @@ export default class AuthController {
     }
 
     async logout({ auth, response }: HttpContext) {
-        //Invalida o token e faz o logout
+        // Invalida o token e faz o logout
         await auth.use('api').invalidateToken()
         return response.json({ message: 'Logout successful' })
     }

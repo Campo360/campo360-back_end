@@ -14,7 +14,7 @@ export default class Loss extends BaseModel {
   declare culture: BelongsTo<typeof Culture>
 
   @column.date()
-  declare loss_date: DateTime
+  declare lossDate: DateTime
 
   @column()
   declare quantity: number

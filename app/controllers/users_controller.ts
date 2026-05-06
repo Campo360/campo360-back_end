@@ -9,6 +9,7 @@ export default class UsersController {
             const payload = await createUserValidator.validate(data)
 
             const userExist = await User.findBy('email', data.email)
+            
             if (userExist) {
                 return response.status(400).json({ message: 'Usuário já existe' })
             }
@@ -50,9 +51,9 @@ export default class UsersController {
             return response.unauthorized({ message: 'Usuário não autenticado' })
         }
 
-        if (userAuth.id == params.id) {
-            return response.abort({ message: 'Você não tem permissão para alterar o seu usuário' })
-        }
+        // if (userAuth.id == params.id) {
+        //     return response.abort({ message: 'Você não tem permissão para alterar o seu usuário' })
+        // }
 
         const user = await User.findOrFail(params.id)
 

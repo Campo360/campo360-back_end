@@ -15,19 +15,19 @@ export default class Culture extends BaseModel {
   declare user: BelongsTo<typeof User>
 
   @column()
-  declare culture_name: string
+  declare cultureName: string
 
   @column()
   declare area: number
 
   @column.date()
-  declare planting_data: DateTime
+  declare plantingData: DateTime
 
   @column()
-  declare harvest_days: number
+  declare harvestDays: number
 
   @column.date()
-  declare estimated_harvest_date: DateTime
+  declare estimatedHarvestDate: DateTime
 
   @column()
   declare status: string

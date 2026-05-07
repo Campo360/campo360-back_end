@@ -14,13 +14,18 @@ import { middleware } from './kernel.js'
 
 const AuthController = () => import('#controllers/auth_controller')
 
-router.group(() => {
-  router.post('/login', [AuthController, 'login'])
-}).prefix('api/v1')
+
 
 router.group(() => {
-  router.post('/logout', [AuthController, 'logout'])
+  router.group(() => {
+    router.post('/login', [AuthController, 'login'])
+  })
 
-  router.resource('/users', UsersController).apiOnly()
-  router.resource('/cultures', CulturesController).apiOnly()
-}).prefix('/api/v1').use(middleware.auth())
+  router.group(() => {
+    router.post('/logout', [AuthController, 'logout'])
+  
+    router.resource('users', UsersController).apiOnly()
+    router.resource('cultures', CulturesController).apiOnly()
+  }).use(middleware.auth())
+}).prefix('/api/v1')
+

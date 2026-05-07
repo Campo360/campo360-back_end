@@ -47,7 +47,7 @@ export default class CulturesController {
 
         const culture = await CultureService.delete(params.id, user.id)
         
-        return response.ok({ message: `Cultura ${culture.cultureName} excluída com suceeso` })
+        return response.ok({ message: `Cultura ${culture.cultureName} excluída com sucesso` })
     }
 
     async update({ request, response, params, auth }: HttpContext) {

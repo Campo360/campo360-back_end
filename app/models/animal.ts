@@ -16,6 +16,9 @@ export default class Animal extends BaseModel {
   declare user: BelongsTo<typeof User>
 
   @column()
+  declare identification: string
+
+  @column()
   declare type: animalTypes
 
   @column()

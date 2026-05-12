@@ -4,7 +4,7 @@ import { LossUnits } from "../constants/loss_units.js"
 import Loss from "#models/loss"
 import Culture from "#models/culture"
 
-type CreateLossDTO = {
+type LossDTO = {
   lossDate: DateTime
   quantity: number
   cause: LossCauses
@@ -13,7 +13,7 @@ type CreateLossDTO = {
 }
 
 export class LossService {
-  public static async create(userId: number, cultureId: number, data: CreateLossDTO) {
+  public static async create(userId: number, cultureId: number, data: LossDTO) {
     // Query para validar se a cultura pertence ao usuário
     const culture = await Culture.query()
       .where('id', cultureId)

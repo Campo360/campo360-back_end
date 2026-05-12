@@ -2,7 +2,7 @@ import Culture from "#models/culture";
 import { DateTime } from "luxon";
 import { CultureStatus } from "../constants/culture_status.js";
 
-type CreateCultureDTO = {
+type CultureDTO = {
   cultureName: string
   area: number
   plantingDate: DateTime
@@ -11,7 +11,7 @@ type CreateCultureDTO = {
 }
 
 export class CultureService {
-  public static async create(data: CreateCultureDTO) {
+  public static async create(data: CultureDTO) {
     const cultureExists = await Culture.query()
       .where('culture_name', data.cultureName)
       .where('user_id', data.userId)
@@ -24,7 +24,7 @@ export class CultureService {
       return Culture.create(data)
   }
 
-  public static async update(id: number, userId: number, payload: Partial<CreateCultureDTO>) {
+  public static async update(id: number, userId: number, payload: Partial<CultureDTO>) {
     const culture = await Culture.query()
       .where('id', id)
       .where('user_id', userId)

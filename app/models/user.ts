@@ -6,6 +6,8 @@ import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 import Culture from './culture.js'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
+import Animal from './animal.js'
+import SlaughterSetting from './slaughter_setting.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -30,6 +32,12 @@ export default class User extends compose(BaseModel, AuthFinder) {
 
   @hasMany(() => Culture)
   declare cultures: HasMany<typeof Culture>
+
+  @hasMany(() => Animal)
+  declare animals: HasMany<typeof Animal>
+
+  @hasMany(() => SlaughterSetting)
+  declare slaughterSettings: HasMany<typeof SlaughterSetting>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

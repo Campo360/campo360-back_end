@@ -16,6 +16,7 @@ const UsersController = () => import('#controllers/users_controller')
 const LossesController = () => import('#controllers/losses_controller')
 const AnimalsController = () => import('#controllers/animals_controller')
 const WeightsController = () => import('#controllers/weights_controller')
+const SlaughtersController = () => import('#controllers/slaughters_controller')
 
 router.group(() => {
   router.group(() => {
@@ -36,6 +37,12 @@ router.group(() => {
     router.post('/animals/:animalId/weights', [WeightsController, 'store'])
     router.get('/animals/:animalId/weights', [WeightsController, 'index'])
     router.delete('/animals/:animalId/weights/:id', [WeightsController, 'destroy'])
+
+    router.post('/slaughter/settings', [SlaughtersController, 'store'])
+    router.put('/slaughter/settings', [SlaughtersController, 'update'])
+    router.get('/slaughter/settings', [SlaughtersController, 'showSettings'])
+    router.get('/animals/:animalId/slaughter-estimate', [SlaughtersController,'showEstimate'])
+    router.get('/slaughter/estimates', [SlaughtersController, 'index'])
   }).use(middleware.auth())
 }).prefix('/api/v1')
 

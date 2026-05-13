@@ -21,11 +21,11 @@ router.group(() => {
   })
 
   router.group(() => {
+    router.post('/logout', [AuthController, 'logout'])
+    
     router.resource('users', UsersController).apiOnly()
     router.resource('cultures', CulturesController).apiOnly()
 
-    router.post('/logout', [AuthController, 'logout'])
-    
     router.post('/cultures/:cultureId/losses',[LossesController, 'store'])
     router.get('/cultures/:cultureId/losses',[LossesController, 'index'])
     router.delete('/cultures/:cultureId/losses/:id',[LossesController, 'destroy'])

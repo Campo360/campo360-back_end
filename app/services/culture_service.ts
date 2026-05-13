@@ -10,6 +10,14 @@ type CultureDTO = {
   userId: number
 }
 
+type CultureFilters = {
+    plantingDate?: Date
+    status?: CultureStatus
+    search?: string
+    page?: number
+    limit?: number
+}
+
 export class CultureService {
   public static async create(data: CultureDTO) {
     const cultureExists = await Culture.query()
@@ -53,5 +61,31 @@ export class CultureService {
       .where('id', id)
       .where('user_id', userId)
       .firstOrFail()
+  }
+
+  public static async list(userId: number, filters?: CultureFilters) {
+    const page = filters?.page ?? 1
+    const limit = filters?.limit ?? 10
+
+    const query = Culture.query()
+      .where('user_id', userId)
+      .where('created_at', 'desc')
+
+      if(filters?.plantingDate) {
+        query.where('planting_date', filters.plantingDate)
+      }
+
+      if(filters?.status) {
+        query.where('status', filters.status)
+      }
+
+      if(filters?.search) {
+        query.where((builder) => {
+          builder
+            .whereILike('culture_name', `%${filters.search}%`)
+        })
+
+        return query.paginate(page, limit)
+      }
   }
 }

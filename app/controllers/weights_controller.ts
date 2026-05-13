@@ -1,5 +1,4 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import { DateTime } from 'luxon'
 import { WeightService } from '#services/weight_service'
 
 export default class WeightsController {
@@ -12,16 +11,14 @@ export default class WeightsController {
 
     const animalId = Number(params.animalId)
 
-    const weighingDate = request.input('weighingDate')
-    const weight = Number(request.input('weight'))
-    const notes = request.input('notes')
+    const payload = {
+        weighingDate: request.input('weighingDate'),
+        weight: Number(request.input('weight')),
+        notes: request.input('notes')
+    }
 
     try {
-      const result = await WeightService.create(user.id, animalId, {
-        weighingDate: DateTime.fromISO(weighingDate),
-        weight,
-        notes,
-      })
+      const result = await WeightService.create(user.id, animalId, payload)
 
       return response.created(result)
     } catch (error: any) {

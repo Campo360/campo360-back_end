@@ -69,7 +69,7 @@ export class CultureService {
 
     const query = Culture.query()
       .where('user_id', userId)
-      .where('created_at', 'desc')
+      .orderBy('created_at', 'desc')
 
       if(filters?.plantingDate) {
         query.where('planting_date', filters.plantingDate)
@@ -85,7 +85,8 @@ export class CultureService {
             .whereILike('culture_name', `%${filters.search}%`)
         })
 
-        return query.paginate(page, limit)
       }
-  }
+      
+      return query.paginate(page, limit)
+    }
 }

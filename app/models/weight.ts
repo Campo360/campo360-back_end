@@ -8,7 +8,7 @@ export default class Weight extends BaseModel {
   declare id: number
 
   @column()
-  declare AnimalId: number
+  declare animalId: number
 
   @belongsTo(() => Animal)
   declare animal: BelongsTo<typeof Animal>

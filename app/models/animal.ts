@@ -2,8 +2,8 @@ import { DateTime } from 'luxon'
 import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import User from './user.js'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
-import type { animalTypes } from '../constants/animal_types.js'
-import type{ animalStatus } from '../constants/animal_status.js'
+import type { AnimalTypes } from '../constants/animal_types.js'
+import type{ AnimalStatus } from '../constants/animal_status.js'
 import Weight from './weight.js'
 
 export default class Animal extends BaseModel {
@@ -23,7 +23,7 @@ export default class Animal extends BaseModel {
   declare identification: string
 
   @column()
-  declare type: animalTypes
+  declare type: AnimalTypes
 
   @column()
   declare breed: string
@@ -32,7 +32,7 @@ export default class Animal extends BaseModel {
   declare birth_date: DateTime
 
   @column()
-  declare status: animalStatus
+  declare status: AnimalStatus
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

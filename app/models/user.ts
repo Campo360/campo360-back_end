@@ -9,6 +9,7 @@ import type { HasMany } from '@adonisjs/lucid/types/relations'
 import Animal from './animal.js'
 import SlaughterSetting from './slaughter_setting.js'
 import Coop from './coop.js'
+import Machine from './machine.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -42,6 +43,9 @@ export default class User extends compose(BaseModel, AuthFinder) {
 
   @hasMany(() => Coop) 
   declare coops: HasMany<typeof Coop>
+
+  @hasMany(() => Machine)
+  declare machines: HasMany<typeof Machine>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

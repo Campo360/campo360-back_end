@@ -17,6 +17,8 @@ const LossesController = () => import('#controllers/losses_controller')
 const AnimalsController = () => import('#controllers/animals_controller')
 const WeightsController = () => import('#controllers/weights_controller')
 const SlaughtersController = () => import('#controllers/slaughters_controller')
+const CoopsController = () => import('#controllers/coops_controller')
+const EggProductionsController = () => import('#controllers/egg_productions_controller')
 
 router.group(() => {
   router.group(() => {
@@ -29,6 +31,7 @@ router.group(() => {
     router.resource('users', UsersController).apiOnly()
     router.resource('cultures', CulturesController).apiOnly()
     router.resource('animals', AnimalsController).apiOnly()
+    router.resource('coops', CoopsController).apiOnly()
 
     router.post('/cultures/:cultureId/losses',[LossesController, 'store'])
     router.get('/cultures/:cultureId/losses',[LossesController, 'index'])
@@ -43,6 +46,11 @@ router.group(() => {
     router.get('/slaughter/settings', [SlaughtersController, 'showSettings'])
     router.get('/animals/:animalId/slaughter-estimate', [SlaughtersController,'showEstimate'])
     router.get('/slaughter/estimates', [SlaughtersController, 'index'])
+
+    router.post('/coops/:coopId/egg-productions', [EggProductionsController, 'store'])
+    router.get('/coops/:coopId/egg-productions', [EggProductionsController, 'index'])
+    router.put('/egg-productions/:id', [EggProductionsController, 'update'])
+    router.delete('/egg-productions/:id', [EggProductionsController, 'destroy'])
   }).use(middleware.auth())
 }).prefix('/api/v1')
 

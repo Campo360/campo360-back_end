@@ -22,7 +22,7 @@ export default class Coop extends BaseModel {
   declare name: string
   
   @column()
-  declare birds_quantity: number
+  declare birdsQuantity: number
       
   @column()
   declare status: CoopStatus

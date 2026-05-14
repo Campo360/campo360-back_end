@@ -14,13 +14,13 @@ export default class EggProduction extends BaseModel {
   declare coops: BelongsTo<typeof Coop>
 
   @column()
-  declare production_date: DateTime
+  declare productionDate: DateTime
   
   @column()
-  declare eggs_quantity: number
+  declare eggsQuantity: number
 
   @column()
-  declare broken_eggs: number
+  declare brokenEggs: number
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

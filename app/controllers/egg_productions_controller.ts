@@ -27,7 +27,7 @@ export default class EggProductionsController {
         const user = auth.getUserOrFail()
 
         try {
-            const payload = {
+            const filters = {
                     date: request.input('date'),
                     startDate: request.input('startDate'),
                     endDate: request.input('endDate'),
@@ -37,7 +37,7 @@ export default class EggProductionsController {
 
             const coopId = Number(params.coopId) 
 
-            const productions = await EggProductionService.listByCoop(user.id, coopId, payload)
+            const productions = await EggProductionService.listByCoop(user.id, coopId, filters)
 
             return response.ok(productions)
         } catch (error: any) {

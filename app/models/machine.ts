@@ -21,10 +21,10 @@ export default class Machine extends BaseModel {
   declare type: string
    
   @column()
-  declare manufacturer: string
+  declare manufacturer: string | null
  
   @column()
-  declare year: number
+  declare year: number | null
  
   @column()
   declare serialNumber: string

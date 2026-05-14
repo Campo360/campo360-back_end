@@ -19,6 +19,7 @@ const WeightsController = () => import('#controllers/weights_controller')
 const SlaughtersController = () => import('#controllers/slaughters_controller')
 const CoopsController = () => import('#controllers/coops_controller')
 const EggProductionsController = () => import('#controllers/egg_productions_controller')
+const MachinesController = () => import('#controllers/machines_controller')
 
 router.group(() => {
   router.group(() => {
@@ -32,6 +33,7 @@ router.group(() => {
     router.resource('cultures', CulturesController).apiOnly()
     router.resource('animals', AnimalsController).apiOnly()
     router.resource('coops', CoopsController).apiOnly()
+    router.resource('machines', MachinesController).apiOnly()
 
     router.post('/cultures/:cultureId/losses',[LossesController, 'store'])
     router.get('/cultures/:cultureId/losses',[LossesController, 'index'])

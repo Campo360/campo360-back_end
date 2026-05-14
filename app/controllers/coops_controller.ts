@@ -23,14 +23,14 @@ export default class CoopsController {
   async index({ request, response, auth }: HttpContext) {
     const user = auth.getUserOrFail()
 
-    const payload = {
+    const filters = {
       status: request.input('status'),
       search: request.input('search'),
       page: Number(request.input('page', 1)),
       limit: Number(request.input('limit', 10)),
     }
 
-    const coops = await CoopService.list(user.id, payload)
+    const coops = await CoopService.list(user.id, filters)
 
     return response.ok(coops)
   }

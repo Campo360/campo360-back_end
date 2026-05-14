@@ -5,11 +5,7 @@ import { DateTime } from 'luxon'
 
 export default class LossesController {
     async store({ request, response, params, auth }: HttpContext) {
-        const user = auth.user
-
-        if (!user) {
-            return response.unauthorized('Usuário não autenticado')
-        }
+        const user = auth.getUserOrFail()
 
         try {
             const data = request.only([
@@ -42,11 +38,7 @@ export default class LossesController {
     }
 
     async destroy({ params, response, auth }: HttpContext) {
-        const user = auth.user
-
-        if (!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado' })
-        }
+        const user = auth.getUserOrFail()
 
         try {
             const loss = await LossService.delete(user.id, params.cultureId, params.id)
@@ -62,11 +54,7 @@ export default class LossesController {
     }
 
     async index({ request, response, params, auth }: HttpContext) {
-        const user = auth.user
-
-        if (!user) {
-            return response.unauthorized('Usuário não autenticado')
-        }
+        const user = auth.getUserOrFail()
 
         try {
             const cultureId = Number(params.cultureId)

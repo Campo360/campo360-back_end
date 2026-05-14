@@ -5,11 +5,7 @@ import { DateTime } from 'luxon'
 
 export default class AnimalsController {
     async store({ request, response, auth }: HttpContext) {
-        const user = auth.user
-        
-        if(!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado'})
-        }
+        const user = auth.getUserOrFail()
 
         try {
             const data = request.only([
@@ -45,11 +41,7 @@ export default class AnimalsController {
     }
 
     async destroy({ params, response,auth }: HttpContext) {
-        const user = auth.user
-
-        if(!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado'})
-        }
+        const user = auth.getUserOrFail()
 
         const animal = await AnimalService.delete(params.id, user.id)
 
@@ -57,11 +49,7 @@ export default class AnimalsController {
     }
 
     async update({ request, response, auth, params }: HttpContext) {
-        const user = auth.user
-
-        if(!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado'})
-        }
+        const user = auth.getUserOrFail()
 
         const data = request.only([
             'identification',
@@ -86,11 +74,7 @@ export default class AnimalsController {
     }
 
     async show({ params, response, auth }: HttpContext) {
-        const user = auth.user
-
-        if(!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado'})
-        }
+        const user = auth.getUserOrFail()
 
         const animal = await AnimalService.findById(params.id, user.id)
 
@@ -98,11 +82,7 @@ export default class AnimalsController {
     }
 
     async index({ request, response, auth }: HttpContext) {
-        const user = auth.user
-
-        if(!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado'})
-        }
+        const user = auth.getUserOrFail()
 
         const filters = {
               type: request.input('type'),

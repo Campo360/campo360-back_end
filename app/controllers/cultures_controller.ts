@@ -5,11 +5,7 @@ import { DateTime } from 'luxon'
 
 export default class CulturesController {
     async store({ request, response, auth }: HttpContext) {
-        const user = auth.user
-
-        if (!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado' })
-        }
+        const user = auth.getUserOrFail()
 
         try {
             const data = request.only([
@@ -39,11 +35,7 @@ export default class CulturesController {
     }
 
     async destroy({ params, response, auth }: HttpContext) {
-        const user = auth.user
-
-        if (!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado' })
-        }
+        const user = auth.getUserOrFail()
 
         const culture = await CultureService.delete(params.id, user.id)
 
@@ -51,11 +43,7 @@ export default class CulturesController {
     }
 
     async update({ request, response, params, auth }: HttpContext) {
-        const user = auth.user
-
-        if (!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado' })
-        }
+        const user = auth.getUserOrFail()
 
         const data = request.only([
             'cultureName',
@@ -82,11 +70,7 @@ export default class CulturesController {
     }
 
     async show({ response, params, auth }: HttpContext) {
-        const user = auth.user
-
-        if (!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado' })
-        }
+        const user = auth.getUserOrFail()
 
         const culture = await CultureService.findById(params.id, user.id)
 
@@ -94,11 +78,7 @@ export default class CulturesController {
     }
 
     async index({ request, response, auth }: HttpContext) {
-        const user = auth.user
-
-        if (!user) {
-            return response.unauthorized({ message: 'Usuário não autenticado' })
-        }
+        const user = auth.getUserOrFail()
 
         const filters = {
             plantingDate: request.input('plantingDate'),

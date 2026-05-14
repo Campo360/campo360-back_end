@@ -3,11 +3,7 @@ import { WeightService } from '#services/weight_service'
 
 export default class WeightsController {
   async store({ request, response, auth, params }: HttpContext) {
-    const user = auth.user
-
-    if (!user) {
-      return response.unauthorized({ message: 'Usuário não autenticado' })
-    }
+    const user = auth.getUserOrFail()
 
     const animalId = Number(params.animalId)
 
@@ -27,11 +23,7 @@ export default class WeightsController {
   }
 
   async index({ response, auth, params }: HttpContext) {
-    const user = auth.user
-
-    if (!user) {
-      return response.unauthorized({ message: 'Usuário não autenticado' })
-    }
+    const user = auth.getUserOrFail()
 
     const animalId = Number(params.animalId)
 
@@ -45,11 +37,7 @@ export default class WeightsController {
   }
 
   async destroy({ response, auth, params }: HttpContext) {
-    const user = auth.user
-
-    if (!user) {
-      return response.unauthorized({ message: 'Usuário não autenticado' })
-    }
+    const user = auth.getUserOrFail()
 
     const weightId = Number(params.id)
 

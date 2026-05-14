@@ -3,11 +3,7 @@ import { SlaughterService } from '#services/slaughter_service'
 
 export default class SlaughtersController {
   async store({ request, response, auth }: HttpContext) {
-    const user = auth.user
-
-    if (!user) {
-      return response.unauthorized({ message: 'Usuário não autenticado' })
-    }
+    const user = auth.getUserOrFail()
 
     try {
       const payload = {
@@ -25,11 +21,7 @@ export default class SlaughtersController {
   }
 
   async update({ request, response, auth }: HttpContext) {
-    const user = auth.user
-
-    if (!user) {
-      return response.unauthorized({ message: 'Usuário não autenticado' })
-    }
+    const user = auth.getUserOrFail()
 
     try {
       const payload = {
@@ -47,11 +39,7 @@ export default class SlaughtersController {
   }
 
   async showSettings({ response, auth }: HttpContext) {
-    const user = auth.user
-
-    if (!user) {
-      return response.unauthorized({ message: 'Usuário não autenticado' })
-    }
+    const user = auth.getUserOrFail()
 
     const settings = await SlaughterService.getSettings(user.id)
 
@@ -59,11 +47,7 @@ export default class SlaughtersController {
   }
 
   async showEstimate({ response, auth, params }: HttpContext) {
-    const user = auth.user
-
-    if (!user) {
-      return response.unauthorized({ message: 'Usuário não autenticado' })
-    }
+    const user = auth.getUserOrFail()
 
     try {
       const estimate = await SlaughterService.estimateForAnimal(
@@ -78,11 +62,7 @@ export default class SlaughtersController {
   }
 
   async index({ response, auth }: HttpContext) {
-    const user = auth.user
-
-    if (!user) {
-      return response.unauthorized({ message: 'Usuário não autenticado' })
-    }
+    const user = auth.getUserOrFail()
 
     try {
       const estimates = await SlaughterService.estimateForAll(user.id)

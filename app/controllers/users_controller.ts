@@ -30,6 +30,7 @@ export default class UsersController {
     async destroy({ params, response, auth }: HttpContext) {
         try {
             const authUser = auth.user
+            
             if (!authUser) {
                 return response.unauthorized({ message: 'Usuário não autenticado' })
             }

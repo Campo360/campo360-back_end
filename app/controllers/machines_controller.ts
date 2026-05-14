@@ -1,12 +1,13 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { MachineService } from '#services/machine_service'
+import { createMachineValidator, updateMachineValidator } from '../../validators/machine.js'
 
 export default class MachinesController {
     async store({ request, response, auth }: HttpContext) {
         const user = auth.getUserOrFail()
 
         try {
-            const payload = {
+            const data = {
                 name: request.input('name'),
                 type: request.input('type'),
                 manufacturer: request.input('manufacturer'),
@@ -14,6 +15,8 @@ export default class MachinesController {
                 serialNumber: request.input('serialNumber'),
                 status: request.input('status'),
             }
+
+            const payload = await createMachineValidator.validate(data)
 
             const machine = await MachineService.create(user.id, payload)
 
@@ -55,7 +58,7 @@ export default class MachinesController {
         try {
             const machineId = Number(params.id)
 
-            const payload = {
+            const data = {
                 name: request.input('name'),
                 type: request.input('type'),
                 manufacturer: request.input('manufacturer'),
@@ -63,6 +66,8 @@ export default class MachinesController {
                 serialNumber: request.input('serialNumber'),
                 status: request.input('status'),
             }
+
+            const payload = await updateMachineValidator.validate(data)
 
             const machine = await MachineService.update(user.id, machineId, payload)
 

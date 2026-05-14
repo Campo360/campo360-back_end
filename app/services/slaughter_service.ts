@@ -9,6 +9,8 @@ type SlaughterDTO = {
   dailyGain: number
 }
 
+type UpdateSlaughterDTO = Partial<SlaughterDTO>
+
 export class SlaughterService {
   public static async getSettings(userId: number) {
     return SlaughterSetting.query()
@@ -16,7 +18,7 @@ export class SlaughterService {
       .first()
   }
 
-  public static async updateSettings(userId: number, payload: SlaughterDTO) {
+  public static async updateSettings(userId: number, payload: UpdateSlaughterDTO) {
     let settings = await SlaughterSetting.query()
       .where('user_id', userId)
       .first()

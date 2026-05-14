@@ -1,21 +1,29 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import { EggProductionService } from '#services/egg_production_service'
+import { createEggProductionValidator, updateEggProductionValidator } from '../../validators/egg_production.js'
 
 export default class EggProductionsController {
     async store({ request, response, auth, params }: HttpContext) {
         const user = auth.getUserOrFail()
 
         try {
-            const payload = {
+            const data = {
                 productionDate: DateTime.fromISO(request.input('productionDate')),
                 eggsQuantity: Number(request.input('eggsQuantity')),
                 brokenEggs: request.input('brokenEggs') !== undefined ? Number(request.input('brokenEggs')) : undefined,
             }
 
+            const payload = await createEggProductionValidator.validate(data)
+
             const coopId = Number(params.coopId) 
 
-            const production = await EggProductionService.create(user.id, coopId, payload)
+            const production = await EggProductionService.create(user.id, coopId, 
+                { 
+                    ...payload,
+                    productionDate: DateTime.fromJSDate(payload.productionDate)
+                }
+            )
 
             return response.created(production)
         } catch (error: any) {
@@ -48,16 +56,23 @@ export default class EggProductionsController {
     async update({ params, request, response, auth }: HttpContext) {
         const user = auth.getUserOrFail()
 
-        const payload = {
+        const data = {
             productionDate: request.input('productionDate') ? DateTime.fromISO(request.input('productionDate')) : undefined,
             eggsQuantity: request.input('eggsQuantity') !== undefined ? Number(request.input('eggsQuantity')) : undefined,
             brokenEggs: request.input('brokenEggs') !== undefined ? Number(request.input('brokenEggs')) : undefined,
         }
 
+        const payload = await updateEggProductionValidator.validate(data)
+
         const productionId = Number(params.coopId) 
 
         try {
-            const production = await EggProductionService.update(user.id, productionId, payload)
+            const production = await EggProductionService.update(user.id, productionId, 
+                {
+                    ...payload,
+                    productionDate: payload.productionDate ? DateTime.fromJSDate(payload.productionDate) : undefined
+                }
+            )
 
             return response.ok(production)
         } catch (error: any) {

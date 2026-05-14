@@ -1,16 +1,19 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { CoopService } from '#services/coop_service'
+import { createCoopValidator, updateCoopValidator } from '../../validators/coop.js'
 
 export default class CoopsController {
   async store({ request, response, auth }: HttpContext) {
     const user = auth.getUserOrFail()
 
     try {
-      const payload = {
+      const data = {
         name: request.input('name'),
         birdsQuantity: Number(request.input('birdsQuantity')),
         status: request.input('status'),
       }
+
+      const payload = await createCoopValidator.validate(data)
 
       const coop = await CoopService.create(user.id, payload)
 
@@ -49,7 +52,7 @@ export default class CoopsController {
     const user = auth.getUserOrFail()
 
     try {
-      const payload = {
+      const data = {
         name: request.input('name'),
         birdsQuantity:
           request.input('birdsQuantity') !== undefined
@@ -58,6 +61,8 @@ export default class CoopsController {
         status: request.input('status'),
       }
 
+      const payload = await updateCoopValidator.validate(data)
+      
       const coopId = Number(params.id)
 
       const coop = await CoopService.update(user.id, coopId, payload)

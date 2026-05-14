@@ -1,16 +1,19 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { SlaughterService } from '#services/slaughter_service'
+import { createSlaughterSettingValidator, updateSlaughterSettingValidator } from '../../validators/slaughter_setting.js'
 
 export default class SlaughtersController {
   async store({ request, response, auth }: HttpContext) {
     const user = auth.getUserOrFail()
 
     try {
-      const payload = {
+      const data = {
         targetWeight: Number(request.input('targetWeight')),
         minimumAgeMonths: Number(request.input('minimumAgeMonths')),
         dailyGain: Number(request.input('dailyGain')),
       }
+
+      const payload = await createSlaughterSettingValidator.validate(data)
 
       const settings = await SlaughterService.updateSettings(user.id, payload)
 
@@ -24,11 +27,13 @@ export default class SlaughtersController {
     const user = auth.getUserOrFail()
 
     try {
-      const payload = {
+      const data = {
         targetWeight: Number(request.input('targetWeight')),
         minimumAgeMonths: Number(request.input('minimumAgeMonths')),
         dailyGain: Number(request.input('dailyGain')),
       }
+
+      const payload = await updateSlaughterSettingValidator.validate(data)
 
       const settings = await SlaughterService.updateSettings(user.id, payload)
 

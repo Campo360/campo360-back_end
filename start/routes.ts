@@ -25,16 +25,21 @@ const DashboardController = () => import('#controllers/dashboard_controller')
 router.group(() => {
   router.group(() => {
     router.post('/login', [AuthController, 'login'])
+    router.post('/forgot-password', [AuthController, 'forgotPassword'])
+    router.post('/reset-password', [AuthController, 'resetPassword'])
+    router.post('/users', [UsersController, 'store'])
   })
 
   router.group(() => {
     router.post('/logout', [AuthController, 'logout'])
     
-    router.resource('users', UsersController).apiOnly()
+    router.resource('users', UsersController).apiOnly().except(['store'])
     router.resource('cultures', CulturesController).apiOnly()
     router.resource('animals', AnimalsController).apiOnly()
     router.resource('coops', CoopsController).apiOnly()
     router.resource('machines', MachinesController).apiOnly()
+
+    router.patch('/profile/location', [UsersController, 'updateLocation'])
 
     router.get('/dashboard/resumo', [DashboardController, 'summary'])
 

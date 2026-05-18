@@ -72,6 +72,20 @@ export default class UsersController {
         }
     }
 
+    async updateLocation({ request, response, auth }: HttpContext) {
+        const user = auth.getUserOrFail()
+        const { city, state } = request.only(['city', 'state'])
+
+        if (!city || !state) {
+            return response.badRequest({ message: 'Cidade e estado são obrigatórios' })
+        }
+
+        user.merge({ city: city.trim(), state: state.trim().toUpperCase() })
+        await user.save()
+
+        return response.ok({ city: user.city, state: user.state })
+    }
+
     async show({ response, params }: HttpContext) {
         try {
             const user = await User.findOrFail(params.id)

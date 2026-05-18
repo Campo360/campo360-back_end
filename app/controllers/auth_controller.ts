@@ -1,4 +1,5 @@
 import User from '#models/user'
+import { PasswordResetService } from '#services/password_reset_service'
 import limiter from '@adonisjs/limiter/services/main'
 import type { HttpContext } from '@adonisjs/core/http'
 import { healthCheckRedis } from '#start/health'
@@ -60,8 +61,34 @@ export default class AuthController {
     }
 
     async logout({ auth, response }: HttpContext) {
-        // Invalida o token e faz o logout
         await auth.use('api').invalidateToken()
         return response.json({ message: 'Logout successful' })
+    }
+
+    async resetPassword({ request, response }: HttpContext) {
+        const { token, password } = request.only(['token', 'password'])
+
+        if (!token || !password) {
+            return response.badRequest({ message: 'Token e senha são obrigatórios.' })
+        }
+
+        try {
+            await PasswordResetService.resetPassword(token, password)
+            return response.ok({ message: 'Senha redefinida com sucesso.' })
+        } catch {
+            return response.badRequest({ message: 'Link inválido ou expirado.' })
+        }
+    }
+
+    async forgotPassword({ request, response }: HttpContext) {
+        const { email } = request.only(['email'])
+
+        if (!email) {
+            return response.badRequest({ message: 'E-mail é obrigatório.' })
+        }
+
+        await PasswordResetService.forgotPassword(email)
+
+        return response.ok({ message: 'Se este e-mail estiver cadastrado, você receberá as instruções em breve.' })
     }
 }

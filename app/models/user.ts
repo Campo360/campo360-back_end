@@ -32,6 +32,12 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare profileType: number
 
+  @column()
+  declare city: string | null
+
+  @column()
+  declare state: string | null
+
   @hasMany(() => Culture)
   declare cultures: HasMany<typeof Culture>
 

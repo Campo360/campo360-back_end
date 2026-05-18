@@ -6,6 +6,8 @@ export const createUserValidator = vine.compile(
         email: vine.string().trim().email(),
         password: vine.string().trim().minLength(12).regex(/^(?=.*[A-Z])(?=.*\d).+$/),
         profile_type: vine.number(),
+        city: vine.string(),
+        state: vine.string().maxLength(2)
     })
 )
 
@@ -15,5 +17,7 @@ export const updateUserValidator = vine.compile(
         email: vine.string().trim().email(),
         password: vine.string().trim().minLength(12).regex(/^(?=.*[A-Z])(?=.*\d).+$/),
         profile_type: vine.number(),
+        city: vine.string().optional(),
+        state: vine.string().maxLength(2).optional()
     })
 )

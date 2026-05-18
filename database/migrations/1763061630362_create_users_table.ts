@@ -10,6 +10,8 @@ export default class extends BaseSchema {
       table.string('email', 254).notNullable().unique()
       table.string('password').notNullable()
       table.integer('profile_type').notNullable()
+      table.string('city').nullable()
+      table.string('state', 2).nullable()
       table.timestamp('created_at').notNullable()
       table.timestamp('updated_at').nullable()
     })

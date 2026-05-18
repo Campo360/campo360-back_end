@@ -25,9 +25,13 @@ export class PasswordResetService {
 
   public static verifyToken(token: string): { email: string } | null {
     try {
+      if (!/^[A-Za-z0-9_-]+$/.test(token)) return null
+
       const decoded = Buffer.from(token, 'base64url').toString()
       const lastColon = decoded.lastIndexOf(':')
       const midColon = decoded.lastIndexOf(':', lastColon - 1)
+
+      if (lastColon <= 0 || midColon <= 0 || midColon >= lastColon) return null
 
       const payload = decoded.slice(0, lastColon)
       const sig = decoded.slice(lastColon + 1)
@@ -39,7 +43,8 @@ export class PasswordResetService {
         .update(payload)
         .digest('hex')
 
-      if (sig !== expectedSig) return null
+      if (!Number.isFinite(expiresAt)) return null
+      if (!this.signaturesMatch(sig, expectedSig)) return null
       if (Date.now() > expiresAt) return null
 
       return { email }
@@ -56,5 +61,14 @@ export class PasswordResetService {
       .update(payload)
       .digest('hex')
     return Buffer.from(`${payload}:${sig}`).toString('base64url')
+  }
+
+  private static signaturesMatch(sig: string, expectedSig: string): boolean {
+    const sigBuffer = Buffer.from(sig, 'hex')
+    const expectedSigBuffer = Buffer.from(expectedSig, 'hex')
+
+    if (sigBuffer.length !== expectedSigBuffer.length) return false
+
+    return crypto.timingSafeEqual(sigBuffer, expectedSigBuffer)
   }
 }

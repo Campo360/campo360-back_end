@@ -6,14 +6,29 @@ export class MailService {
     const appUrl = env.get('APP_URL')
     const resetLink = `${appUrl}/reset-password?token=${resetToken}`
     const from = env.get('SMTP_FROM')
-    const displayName = userName || 'usuário'
+    const displayName = this.escapeHtml(userName || 'usuário')
+    const safeResetLink = this.escapeHtml(resetLink)
 
     await mail.send((message) => {
       message
         .to(toEmail)
         .from(from)
         .subject('Redefinição de senha — Campo360')
-        .html(this.buildResetHtml(displayName, resetLink))
+        .html(this.buildResetHtml(displayName, safeResetLink))
+    })
+  }
+
+  private escapeHtml(value: string): string {
+    return value.replace(/[&<>"']/g, (char) => {
+      const entities: Record<string, string> = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }
+
+      return entities[char]
     })
   }
 

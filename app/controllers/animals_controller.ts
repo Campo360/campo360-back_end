@@ -22,7 +22,7 @@ export default class AnimalsController {
                 user.id, 
                 {
                     ...payload,
-                    birthDate: DateTime.fromJSDate(payload.birth_date)
+                    birthDate: DateTime.fromJSDate(payload.birthDate)
                 }
             )
 
@@ -66,7 +66,7 @@ export default class AnimalsController {
             user.id,
             {
                 ...payload,
-                birthDate: payload.birth_date ? DateTime.fromJSDate(payload.birth_date) : undefined
+                birthDate: payload.birthDate ? DateTime.fromJSDate(payload.birthDate) : undefined
             } 
         )
 

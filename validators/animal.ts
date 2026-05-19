@@ -7,7 +7,7 @@ export const createAnimalValidator = vine.compile(
       identification: vine.string().trim().minLength(2).maxLength(100),
       type: vine.enum(ANIMAL_TYPES),
       breed: vine.string().trim().minLength(2).maxLength(100),
-      birth_date: vine.date(), 
+      birthDate: vine.date(), 
       status: vine.enum(ANIMAL_STATUS)
     })
 )
@@ -17,7 +17,7 @@ export const updateAnimalValidator = vine.compile(
       identification: vine.string().trim().minLength(2).maxLength(100).optional(),
       type: vine.enum(ANIMAL_TYPES).optional(),
       breed: vine.string().trim().minLength(2).maxLength(100).optional(),
-      birth_date: vine.date().optional(), 
+      birthDate: vine.date().optional(), 
       status: vine.enum(ANIMAL_STATUS).optional()
     })
 )

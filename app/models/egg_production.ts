@@ -13,9 +13,9 @@ export default class EggProduction extends BaseModel {
   @belongsTo(() => Coop)
   declare coops: BelongsTo<typeof Coop>
 
-  @column()
+  @column.dateTime()
   declare productionDate: DateTime
-  
+
   @column()
   declare eggsQuantity: number
 

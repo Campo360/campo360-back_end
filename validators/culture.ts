@@ -5,11 +5,11 @@ export const createCultureValidator = vine.compile(
   vine.object({
     cultureName: vine.string().trim().minLength(2).maxLength(100),
 
-    area: vine.number().positive(),
+    area: vine.number().min(0.01),
 
     plantingDate: vine.date(),
 
-    harvestDays: vine.number().positive(),
+    harvestDays: vine.number().min(1),
 
     status: vine.enum(CULTURE_STATUS),
   })
@@ -19,11 +19,11 @@ export const updateCultureValidator = vine.compile(
   vine.object({
     cultureName: vine.string().trim().minLength(2).maxLength(100).optional(),
 
-    area: vine.number().positive().optional(),
+    area: vine.number().min(0.01).optional(),
 
     plantingDate: vine.date().optional(),
 
-    harvestDays: vine.number().positive().optional(),
+    harvestDays: vine.number().min(1).optional(),
 
     status: vine.enum(CULTURE_STATUS).optional(),
   })

@@ -4,7 +4,7 @@ export const createWeightValidator = vine.compile(
   vine.object({
     weighingDate: vine.date(),
 
-    weight: vine.number().positive(),
+    weight: vine.number().min(0.01),
 
     notes: vine.string().trim().maxLength(500).optional(),
   })

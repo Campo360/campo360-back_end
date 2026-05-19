@@ -4,11 +4,11 @@ import { LOSS_UNITS } from '../app/constants/loss_units.js'
 
 export const createLossValidator = vine.compile(
   vine.object({
-    cultureId: vine.number().positive(),
+    cultureId: vine.number().min(1),
 
     lossDate: vine.date().beforeOrEqual('today'),
 
-    quantity: vine.number().positive(),
+    quantity: vine.number().min(0.01),
 
     cause: vine.enum(LOSS_CAUSES),
 

@@ -2,6 +2,7 @@ import Culture from '#models/culture'
 import Animal from '#models/animal'
 import Machine from '#models/machine'
 import EggProduction from '#models/egg_production'
+import Loss from '#models/loss'
 import { DateTime } from 'luxon'
 import { SlaughterService } from '#services/slaughter_service'
 
@@ -18,7 +19,7 @@ export class DashboardService {
     const nextHarvests = await Culture.query()
       .where('user_id', userId)
       .whereIn('status', ['ativa', 'em_colheita'])
-      .orderBy('estimated_harvest_date', 'asc')
+      .orderByRaw("planting_date + (harvest_days * interval '1 day') asc")
       .limit(3)
 
     const activeAnimals = await Animal.query()
@@ -36,7 +37,7 @@ export class DashboardService {
     const eggsToday = await EggProduction.query()
       .join('coops', 'coops.id', 'egg_productions.coop_id')
       .where('coops.user_id', userId)
-      .where('egg_productions.production_date', today!)
+      .whereRaw('DATE(egg_productions.production_date) = ?', [today])
       .sum('egg_productions.eggs_quantity as total')
       .first()
 
@@ -45,7 +46,7 @@ export class DashboardService {
     const eggsLast7Days = await EggProduction.query()
       .join('coops', 'coops.id', 'egg_productions.coop_id')
       .where('coops.user_id', userId)
-      .whereBetween('egg_productions.production_date', [sevenDaysAgo!, today!])
+      .whereRaw('DATE(egg_productions.production_date) BETWEEN ? AND ?', [sevenDaysAgo, today])
       .sum('egg_productions.eggs_quantity as total')
       .first()
 
@@ -59,6 +60,12 @@ export class DashboardService {
       .where('user_id', userId)
       .where('status', 'manutencao')
       .count('* as total')
+      .first()
+
+    const losses = await Loss.query()
+      .join('cultures', 'cultures.id', 'losses.culture_id')
+      .where('cultures.user_id', userId)
+      .count('losses.id as total')
       .first()
 
     const eggsTodayTotal = Number(eggsToday?.$extras.total ?? 0)
@@ -84,6 +91,10 @@ export class DashboardService {
       machines: {
         active: Number(activeMachines?.$extras.total ?? 0),
         maintenance: Number(maintenanceMachines?.$extras.total ?? 0),
+      },
+
+      losses: {
+        total: Number(losses?.$extras.total ?? 0),
       },
     }
   }

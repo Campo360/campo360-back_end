@@ -36,7 +36,11 @@ export class AnimalService {
     }
 
     return Animal.create({
-      ...data,
+      identification: data.identification,
+      type: data.type,
+      breed: data.breed,
+      birthDate: data.birthDate,
+      status: data.status,
       userId,
     })
   }
@@ -44,7 +48,13 @@ export class AnimalService {
   public static async update(id: number, userId: number, payload: Partial<AnimalDTO>) {
     const animal = await Animal.query().where('id', id).where('user_id', userId).firstOrFail()
 
-    animal.merge(payload)
+    animal.merge({
+      identification: payload.identification,
+      type: payload.type,
+      breed: payload.breed,
+      birthDate: payload.birthDate,
+      status: payload.status,
+    })
     await animal.save()
 
     return animal

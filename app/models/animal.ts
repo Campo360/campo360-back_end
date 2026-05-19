@@ -29,7 +29,7 @@ export default class Animal extends BaseModel {
   declare breed: string
 
   @column.dateTime()
-  declare birth_date: DateTime
+  declare birthDate: DateTime
 
   @column()
   declare status: AnimalStatus

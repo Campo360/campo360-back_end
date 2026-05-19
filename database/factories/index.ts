@@ -63,7 +63,7 @@ export const AnimalFactory = factory
     identification: unique('animal'),
     type: 'corte' as const,
     breed: 'Nelore',
-    birth_date: DateTime.now().minus({ months: 18 }),
+    birthDate: DateTime.now().minus({ months: 18 }),
     status: 'ativo' as const,
   }))
   .relation('user', () => UserFactory)

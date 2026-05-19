@@ -76,7 +76,7 @@ export class SlaughterService {
     })
 
     const ageInMonths = Math.floor(
-      DateTime.now().diff(animal.birth_date, 'months').months
+      DateTime.now().diff(animal.birthDate, 'months').months
     )
 
     const status = this.calculateStatus({

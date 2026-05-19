@@ -16,21 +16,21 @@ export default class Machine extends BaseModel {
 
   @column()
   declare name: string
-  
+
   @column()
   declare type: string
-   
+
   @column()
   declare manufacturer: string | null
- 
+
   @column()
   declare year: number | null
- 
+
   @column()
   declare serialNumber: string
- 
+
   @column()
-  declare status: MachineStatus   
+  declare status: MachineStatus
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

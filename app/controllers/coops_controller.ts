@@ -62,7 +62,7 @@ export default class CoopsController {
       }
 
       const payload = await updateCoopValidator.validate(data)
-      
+
       const coopId = Number(params.id)
 
       const coop = await CoopService.update(user.id, coopId, payload)

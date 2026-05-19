@@ -3,7 +3,7 @@ import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import User from './user.js'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import type { AnimalTypes } from '../constants/animal_types.js'
-import type{ AnimalStatus } from '../constants/animal_status.js'
+import type { AnimalStatus } from '../constants/animal_status.js'
 import Weight from './weight.js'
 
 export default class Animal extends BaseModel {

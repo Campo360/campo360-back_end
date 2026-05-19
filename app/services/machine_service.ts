@@ -40,9 +40,7 @@ export class MachineService {
     const page = filters?.page ?? 1
     const limit = filters?.limit ?? 10
 
-    const query = Machine.query()
-      .where('user_id', userId)
-      .orderBy('created_at', 'desc')
+    const query = Machine.query().where('user_id', userId).orderBy('created_at', 'desc')
 
     if (filters?.status) {
       query.where('status', filters.status)
@@ -66,10 +64,7 @@ export class MachineService {
   }
 
   public static async findById(userId: number, machineId: number) {
-    return Machine.query()
-      .where('id', machineId)
-      .where('user_id', userId)
-      .firstOrFail()
+    return Machine.query().where('id', machineId).where('user_id', userId).firstOrFail()
   }
 
   public static async update(userId: number, machineId: number, payload: Partial<MachineDTO>) {

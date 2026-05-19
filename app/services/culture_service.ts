@@ -1,6 +1,6 @@
-import Culture from "#models/culture";
-import { DateTime } from "luxon";
-import { CultureStatus } from "../constants/culture_status.js";
+import Culture from '#models/culture'
+import { DateTime } from 'luxon'
+import { CultureStatus } from '../constants/culture_status.js'
 
 type CultureDTO = {
   cultureName: string
@@ -11,11 +11,11 @@ type CultureDTO = {
 }
 
 type CultureFilters = {
-    plantingDate?: Date
-    status?: CultureStatus
-    search?: string
-    page?: number
-    limit?: number
+  plantingDate?: Date
+  status?: CultureStatus
+  search?: string
+  page?: number
+  limit?: number
 }
 
 export class CultureService {
@@ -25,68 +25,54 @@ export class CultureService {
       .where('user_id', data.userId)
       .first()
 
-      if(cultureExists) {
-        throw new Error('CULTURE_ALREADY_EXISTS')
-      }
+    if (cultureExists) {
+      throw new Error('CULTURE_ALREADY_EXISTS')
+    }
 
-      return Culture.create(data)
+    return Culture.create(data)
   }
 
   public static async update(id: number, userId: number, payload: Partial<CultureDTO>) {
-    const culture = await Culture.query()
-      .where('id', id)
-      .where('user_id', userId)
-      .firstOrFail()
+    const culture = await Culture.query().where('id', id).where('user_id', userId).firstOrFail()
 
     culture.merge(payload)
     await culture.save()
 
     return culture
   }
-  
+
   public static async delete(id: number, userId: number) {
-    const culture = await Culture.query()
-      .where('id', id)
-      .where('user_id', userId)
-      .firstOrFail()
+    const culture = await Culture.query().where('id', id).where('user_id', userId).firstOrFail()
 
-      await culture.delete()
+    await culture.delete()
 
-      return culture
+    return culture
   }
 
-
   public static async findById(id: number, userId: number) {
-    return Culture.query()
-      .where('id', id)
-      .where('user_id', userId)
-      .firstOrFail()
+    return Culture.query().where('id', id).where('user_id', userId).firstOrFail()
   }
 
   public static async list(userId: number, filters?: CultureFilters) {
     const page = filters?.page ?? 1
     const limit = filters?.limit ?? 10
 
-    const query = Culture.query()
-      .where('user_id', userId)
-      .orderBy('created_at', 'desc')
+    const query = Culture.query().where('user_id', userId).orderBy('created_at', 'desc')
 
-      if(filters?.plantingDate) {
-        query.where('planting_date', filters.plantingDate)
-      }
-
-      if(filters?.status) {
-        query.where('status', filters.status)
-      }
-
-      if(filters?.search) {
-        query.where((builder) => {
-          builder
-            .whereILike('culture_name', `%${filters.search}%`)
-        })
-
-      }
-      
-      return query.paginate(page, limit)
+    if (filters?.plantingDate) {
+      query.where('planting_date', filters.plantingDate)
     }
+
+    if (filters?.status) {
+      query.where('status', filters.status)
+    }
+
+    if (filters?.search) {
+      query.where((builder) => {
+        builder.whereILike('culture_name', `%${filters.search}%`)
+      })
+    }
+
+    return query.paginate(page, limit)
+  }
 }

@@ -12,7 +12,7 @@ export default class extends BaseSchema {
       table.string('manufacturer')
       table.integer('year')
       table.string('serial_number')
-      table.string('status').defaultTo('ativo')          
+      table.string('status').defaultTo('ativo')
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

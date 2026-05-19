@@ -6,7 +6,7 @@ export default class extends BaseSeeder {
     await User.updateOrCreate(
       { email: 'lucas@gmail.com' },
       {
-        fullName: "Lucas",
+        fullName: 'Lucas',
         email: 'lucas@gmail.com',
         password: '1234',
         profileType: 0,

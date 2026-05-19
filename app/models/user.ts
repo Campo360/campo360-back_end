@@ -47,7 +47,7 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @hasMany(() => SlaughterSetting)
   declare slaughterSettings: HasMany<typeof SlaughterSetting>
 
-  @hasMany(() => Coop) 
+  @hasMany(() => Coop)
   declare coops: HasMany<typeof Coop>
 
   @hasMany(() => Machine)

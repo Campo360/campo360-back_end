@@ -4,92 +4,74 @@ import { createCultureValidator, updateCultureValidator } from '../../validators
 import { DateTime } from 'luxon'
 
 export default class CulturesController {
-    async store({ request, response, auth }: HttpContext) {
-        const user = auth.getUserOrFail()
+  async store({ request, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
 
-        try {
-            const data = request.only([
-                'cultureName',
-                'area',
-                'plantingDate',
-                'harvestDays',
-                'status'
-            ])
+    try {
+      const data = request.only(['cultureName', 'area', 'plantingDate', 'harvestDays', 'status'])
 
-            const payload = await createCultureValidator.validate(data)
+      const payload = await createCultureValidator.validate(data)
 
-            const culture = await CultureService.create({
-                ...payload,
-                plantingDate: DateTime.fromJSDate(payload.plantingDate),
-                userId: user.id
-            })
+      const culture = await CultureService.create({
+        ...payload,
+        plantingDate: DateTime.fromJSDate(payload.plantingDate),
+        userId: user.id,
+      })
 
-            return response.created(culture)
-        } catch (error: any) {
-            if (error.message === 'CULTURE_ALREADY_EXISTS') {
-                return response.badRequest({ message: 'Cultura já existe com o mesmo nome' })
-            }
+      return response.created(culture)
+    } catch (error: any) {
+      if (error.message === 'CULTURE_ALREADY_EXISTS') {
+        return response.badRequest({ message: 'Cultura já existe com o mesmo nome' })
+      }
 
-            return response.internalServerError({ message: 'Erro ao criar cultura', error })
-        }
+      return response.internalServerError({ message: 'Erro ao criar cultura', error })
+    }
+  }
+
+  async destroy({ params, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    const culture = await CultureService.delete(params.id, user.id)
+
+    return response.ok({ message: `Cultura ${culture.cultureName} excluída com sucesso` })
+  }
+
+  async update({ request, response, params, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    const data = request.only(['cultureName', 'area', 'plantingDate', 'harvestDays', 'status'])
+
+    const payload = await updateCultureValidator.validate(data)
+
+    const culture = await CultureService.update(params.id, user.id, {
+      ...payload,
+      plantingDate: payload.plantingDate ? DateTime.fromJSDate(payload.plantingDate) : undefined,
+    })
+
+    return response.ok(culture)
+  }
+
+  async show({ response, params, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    const culture = await CultureService.findById(params.id, user.id)
+
+    return response.ok(culture)
+  }
+
+  async index({ request, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    const filters = {
+      plantingDate: request.input('plantingDate'),
+      status: request.input('status'),
+      search: request.input('search'),
+      page: Number(request.input('page', 1)),
+      limit: Number(request.input('limit', 10)),
     }
 
-    async destroy({ params, response, auth }: HttpContext) {
-        const user = auth.getUserOrFail()
+    const cultures = await CultureService.list(user.id, filters)
 
-        const culture = await CultureService.delete(params.id, user.id)
-
-        return response.ok({ message: `Cultura ${culture.cultureName} excluída com sucesso` })
-    }
-
-    async update({ request, response, params, auth }: HttpContext) {
-        const user = auth.getUserOrFail()
-
-        const data = request.only([
-            'cultureName',
-            'area',
-            'plantingDate',
-            'harvestDays',
-            'status'
-        ])
-
-        const payload = await updateCultureValidator.validate(data)
-
-        const culture = await CultureService.update(
-            params.id,
-            user.id,
-            {
-                ...payload,
-                plantingDate: payload.plantingDate
-                    ? DateTime.fromJSDate(payload.plantingDate)
-                    : undefined
-            }
-        )
-
-        return response.ok(culture)
-    }
-
-    async show({ response, params, auth }: HttpContext) {
-        const user = auth.getUserOrFail()
-
-        const culture = await CultureService.findById(params.id, user.id)
-
-        return response.ok(culture)
-    }
-
-    async index({ request, response, auth }: HttpContext) {
-        const user = auth.getUserOrFail()
-
-        const filters = {
-            plantingDate: request.input('plantingDate'),
-            status: request.input('status'),
-            search: request.input('search'),
-            page: Number(request.input('page', 1)),
-            limit: Number(request.input('limit', 10)),
-        }
-
-        const cultures = await CultureService.list(user.id, filters)
-
-        return response.ok(cultures)
-    }
+    return response.ok(cultures)
+  }
 }

@@ -13,15 +13,11 @@ type UpdateSlaughterDTO = Partial<SlaughterDTO>
 
 export class SlaughterService {
   public static async getSettings(userId: number) {
-    return SlaughterSetting.query()
-      .where('user_id', userId)
-      .first()
+    return SlaughterSetting.query().where('user_id', userId).first()
   }
 
   public static async updateSettings(userId: number, payload: UpdateSlaughterDTO) {
-    let settings = await SlaughterSetting.query()
-      .where('user_id', userId)
-      .first()
+    let settings = await SlaughterSetting.query().where('user_id', userId).first()
 
     if (!settings) {
       return SlaughterSetting.create({
@@ -38,10 +34,7 @@ export class SlaughterService {
   }
 
   public static async estimateForAnimal(userId: number, animalId: number) {
-    const animal = await Animal.query()
-      .where('id', animalId)
-      .where('user_id', userId)
-      .firstOrFail()
+    const animal = await Animal.query().where('id', animalId).where('user_id', userId).firstOrFail()
 
     if (animal.type !== 'corte') {
       throw new Error('ONLY_BEEF_CATTLE_CAN_BE_ESTIMATED')
@@ -75,9 +68,7 @@ export class SlaughterService {
       days: daysRemaining,
     })
 
-    const ageInMonths = Math.floor(
-      DateTime.now().diff(animal.birthDate, 'months').months
-    )
+    const ageInMonths = Math.floor(DateTime.now().diff(animal.birthDate, 'months').months)
 
     const status = this.calculateStatus({
       currentWeight,
@@ -101,13 +92,9 @@ export class SlaughterService {
   }
 
   public static async estimateForAll(userId: number) {
-    const animals = await Animal.query()
-      .where('user_id', userId)
-      .where('type', 'corte')
+    const animals = await Animal.query().where('user_id', userId).where('type', 'corte')
 
-    return Promise.all(
-      animals.map((animal) => this.estimateForAnimal(userId, animal.id))
-    )
+    return Promise.all(animals.map((animal) => this.estimateForAnimal(userId, animal.id)))
   }
 
   private static calculateStatus(data: {

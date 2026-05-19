@@ -18,10 +18,7 @@ type EggProductionFilters = {
 
 export class EggProductionService {
   public static async create(userId: number, coopId: number, payload: EggProductionDTO) {
-    const coop = await Coop.query()
-      .where('id', coopId)
-      .where('user_id', userId)
-      .firstOrFail()
+    const coop = await Coop.query().where('id', coopId).where('user_id', userId).firstOrFail()
 
     if (payload.eggsQuantity < 0) {
       throw new Error('EGGS_QUANTITY_CANNOT_BE_NEGATIVE')
@@ -59,17 +56,12 @@ export class EggProductionService {
   }
 
   public static async listByCoop(userId: number, coopId: number, filters?: EggProductionFilters) {
-    const coop = await Coop.query()
-      .where('id', coopId)
-      .where('user_id', userId)
-      .firstOrFail()
+    const coop = await Coop.query().where('id', coopId).where('user_id', userId).firstOrFail()
 
     const page = filters?.page ?? 1
     const limit = filters?.limit ?? 10
 
-    const query = EggProduction.query()
-      .where('coop_id', coop.id)
-      .orderBy('production_date', 'desc')
+    const query = EggProduction.query().where('coop_id', coop.id).orderBy('production_date', 'desc')
 
     if (filters?.date) {
       query.where('production_date', filters.date)
@@ -86,7 +78,11 @@ export class EggProductionService {
     return query.paginate(page, limit)
   }
 
-  public static async update(userId: number, productionId: number, payload: Partial<EggProductionDTO>) {
+  public static async update(
+    userId: number,
+    productionId: number,
+    payload: Partial<EggProductionDTO>
+  ) {
     const production = await EggProduction.query()
       .join('coops', 'coops.id', 'egg_productions.coop_id')
       .where('egg_productions.id', productionId)

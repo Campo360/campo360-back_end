@@ -6,7 +6,12 @@ export default class extends BaseSchema {
   async up() {
     this.schema.createTable(this.tableName, (table) => {
       table.increments('id')
-      table.integer('culture_id').unsigned().references('id').inTable('cultures').onDelete('CASCADE')
+      table
+        .integer('culture_id')
+        .unsigned()
+        .references('id')
+        .inTable('cultures')
+        .onDelete('CASCADE')
       table.date('loss_date')
       table.decimal('quantity')
       table.string('cause').notNullable().defaultTo('pragas')

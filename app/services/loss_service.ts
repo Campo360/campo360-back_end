@@ -1,8 +1,8 @@
-import { DateTime } from "luxon"
-import { LossCauses } from "../constants/loss_causes.js"
-import { LossUnits } from "../constants/loss_units.js"
-import Loss from "#models/loss"
-import Culture from "#models/culture"
+import { DateTime } from 'luxon'
+import { LossCauses } from '../constants/loss_causes.js'
+import { LossUnits } from '../constants/loss_units.js'
+import Loss from '#models/loss'
+import Culture from '#models/culture'
 
 type LossDTO = {
   lossDate: DateTime
@@ -15,10 +15,7 @@ type LossDTO = {
 export class LossService {
   public static async create(userId: number, cultureId: number, data: LossDTO) {
     // Query para validar se a cultura pertence ao usuário
-    const culture = await Culture.query()
-      .where('id', cultureId)
-      .where('user_id', userId)
-      .first()
+    const culture = await Culture.query().where('id', cultureId).where('user_id', userId).first()
 
     if (!culture) {
       throw new Error('CULTURE_DOES_NOT_BELONG_TO_THE_USER')
@@ -26,32 +23,29 @@ export class LossService {
 
     return Loss.create({
       ...data,
-      cultureId
+      cultureId,
     })
   }
 
   // listar perdas por cultura
   public static async findByCulture(userId: number, cultureId: number) {
-    const culture = await Culture.query()
-      .where('id', cultureId)
-      .where('user_id', userId)
-      .first()
+    const culture = await Culture.query().where('id', cultureId).where('user_id', userId).first()
 
     if (!culture) {
       throw new Error('CULTURE_DOES_NOT_BELONG_TO_THE_USER')
     }
 
-    return Loss.query()
-      .where('culture_id', cultureId)
-      .orderBy('loss_date', 'desc')
+    return Loss.query().where('culture_id', cultureId).orderBy('loss_date', 'desc')
   }
 
   // listar perdas por período
-  public static async findByPeriod(userId: number, cultureId: number, startPeriodDate: DateTime, endPeriodDate: DateTime) {
-    const culture = await Culture.query()
-      .where('id', cultureId)
-      .where('user_id', userId)
-      .first()
+  public static async findByPeriod(
+    userId: number,
+    cultureId: number,
+    startPeriodDate: DateTime,
+    endPeriodDate: DateTime
+  ) {
+    const culture = await Culture.query().where('id', cultureId).where('user_id', userId).first()
 
     if (!culture) {
       throw new Error('CULTURE_DOES_NOT_BELONG_TO_THE_USER')

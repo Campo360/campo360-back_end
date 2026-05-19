@@ -1,6 +1,9 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { SlaughterService } from '#services/slaughter_service'
-import { createSlaughterSettingValidator, updateSlaughterSettingValidator } from '../../validators/slaughter_setting.js'
+import {
+  createSlaughterSettingValidator,
+  updateSlaughterSettingValidator,
+} from '../../validators/slaughter_setting.js'
 
 export default class SlaughtersController {
   async store({ request, response, auth }: HttpContext) {
@@ -55,10 +58,7 @@ export default class SlaughtersController {
     const user = auth.getUserOrFail()
 
     try {
-      const estimate = await SlaughterService.estimateForAnimal(
-        user.id,
-        Number(params.animalId)
-      )
+      const estimate = await SlaughterService.estimateForAnimal(user.id, Number(params.animalId))
 
       return response.ok(estimate)
     } catch (error: any) {

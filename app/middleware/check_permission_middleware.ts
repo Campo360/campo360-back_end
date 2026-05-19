@@ -8,7 +8,6 @@ export default class CheckPermissionMiddleware {
      */
     const user = auth.user
     if (!user) {
-
       return response.unauthorized({ error: 'Unauthorized' })
     }
 

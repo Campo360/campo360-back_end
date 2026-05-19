@@ -30,9 +30,7 @@ export class CoopService {
     const page = filters?.page ?? 1
     const limit = filters?.limit ?? 10
 
-    const query = Coop.query()
-      .where('user_id', userId)
-      .orderBy('created_at', 'desc')
+    const query = Coop.query().where('user_id', userId).orderBy('created_at', 'desc')
 
     if (filters?.status) {
       query.where('status', filters.status)
@@ -46,10 +44,7 @@ export class CoopService {
   }
 
   public static async findById(userId: number, coopId: number) {
-    return Coop.query()
-      .where('id', coopId)
-      .where('user_id', userId)
-      .firstOrFail()
+    return Coop.query().where('id', coopId).where('user_id', userId).firstOrFail()
   }
 
   public static async update(userId: number, coopId: number, payload: Partial<CoopDTO>) {

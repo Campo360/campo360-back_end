@@ -1,29 +1,26 @@
-import Animal from "#models/animal"
-import Weight from "#models/weight"
-import { DateTime } from "luxon"
+import Animal from '#models/animal'
+import Weight from '#models/weight'
+import { DateTime } from 'luxon'
 
 type WeightDTO = {
-      weighingDate: DateTime
-      weight: number
-      notes?: string
-} 
+  weighingDate: DateTime
+  weight: number
+  notes?: string
+}
 
 export class WeightService {
   public static async create(userId: number, animalId: number, payload: WeightDTO) {
-    const animal = await Animal.query()
-      .where('id', animalId)
-      .where('user_id', userId)
-      .first()
-    
-    if(!animal) {
+    const animal = await Animal.query().where('id', animalId).where('user_id', userId).first()
+
+    if (!animal) {
       throw new Error('ANIMAL_DOES_NOT_EXIST_OR_NOT_BELONG_TO_A_USER')
     }
 
-    if(payload.weight <= 0) {
+    if (payload.weight <= 0) {
       throw new Error('WEIGHT_MUST_BE_GREATER_THAN_ZERO')
     }
 
-    if(payload.weighingDate > DateTime.now()) {
+    if (payload.weighingDate > DateTime.now()) {
       throw new Error('WEIGHING_DATE_CANNOT_BE_IN_THE_FUTURE')
     }
 
@@ -38,7 +35,7 @@ export class WeightService {
       .where('weighing_date', weighingDate)
       .first()
 
-    if(alreadyHasWeightOnDate) {
+    if (alreadyHasWeightOnDate) {
       throw new Error('ANIMAL_ALREADY_HAS_WEIGHT_ON_THIS_DATE')
     }
 
@@ -57,25 +54,17 @@ export class WeightService {
       notes: payload.notes,
     })
 
-    return {weight, warning}
+    return { weight, warning }
   }
 
   public static async listByAnimal(userId: number, animalId: number) {
-    const animal = await Animal.query()
-      .where('id', animalId)
-      .where('user_id', userId)
-      .firstOrFail()
+    const animal = await Animal.query().where('id', animalId).where('user_id', userId).firstOrFail()
 
-      return Weight.query()
-        .where('animal_id', animal.id)
-        .orderBy('weighing_date', 'desc')
+    return Weight.query().where('animal_id', animal.id).orderBy('weighing_date', 'desc')
   }
 
   public static async findLastWeight(animalId: number) {
-    return Weight.query()
-      .where('animal_id', animalId)
-      .orderBy('weighing_date', 'desc')
-      .first()
+    return Weight.query().where('animal_id', animalId).orderBy('weighing_date', 'desc').first()
   }
 
   public static async findPreviousWeight(animalId: number) {
@@ -94,8 +83,8 @@ export class WeightService {
       .select('weights.*')
       .firstOrFail()
 
-      await weight.delete()
-      
-      return weight
+    await weight.delete()
+
+    return weight
   }
 }

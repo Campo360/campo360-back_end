@@ -22,45 +22,48 @@ const EggProductionsController = () => import('#controllers/egg_productions_cont
 const MachinesController = () => import('#controllers/machines_controller')
 const DashboardController = () => import('#controllers/dashboard_controller')
 
-router.group(() => {
-  router.group(() => {
-    router.post('/login', [AuthController, 'login'])
-    router.post('/forgot-password', [AuthController, 'forgotPassword'])
-    router.post('/reset-password', [AuthController, 'resetPassword'])
-    router.post('/users', [UsersController, 'store'])
+router
+  .group(() => {
+    router.group(() => {
+      router.post('/login', [AuthController, 'login'])
+      router.post('/forgot-password', [AuthController, 'forgotPassword'])
+      router.post('/reset-password', [AuthController, 'resetPassword'])
+      router.post('/users', [UsersController, 'store'])
+    })
+
+    router
+      .group(() => {
+        router.post('/logout', [AuthController, 'logout'])
+
+        router.resource('users', UsersController).apiOnly().except(['store'])
+        router.resource('cultures', CulturesController).apiOnly()
+        router.resource('animals', AnimalsController).apiOnly()
+        router.resource('coops', CoopsController).apiOnly()
+        router.resource('machines', MachinesController).apiOnly()
+
+        router.patch('/profile/location', [UsersController, 'updateLocation'])
+
+        router.get('/dashboard/resumo', [DashboardController, 'summary'])
+
+        router.post('/cultures/:cultureId/losses', [LossesController, 'store'])
+        router.get('/cultures/:cultureId/losses', [LossesController, 'index'])
+        router.delete('/cultures/:cultureId/losses/:id', [LossesController, 'destroy'])
+
+        router.post('/animals/:animalId/weights', [WeightsController, 'store'])
+        router.get('/animals/:animalId/weights', [WeightsController, 'index'])
+        router.delete('/animals/:animalId/weights/:id', [WeightsController, 'destroy'])
+
+        router.post('/slaughter/settings', [SlaughtersController, 'store'])
+        router.put('/slaughter/settings', [SlaughtersController, 'update'])
+        router.get('/slaughter/settings', [SlaughtersController, 'showSettings'])
+        router.get('/animals/:animalId/slaughter-estimate', [SlaughtersController, 'showEstimate'])
+        router.get('/slaughter/estimates', [SlaughtersController, 'index'])
+
+        router.post('/coops/:coopId/egg-productions', [EggProductionsController, 'store'])
+        router.get('/coops/:coopId/egg-productions', [EggProductionsController, 'index'])
+        router.put('/egg-productions/:id', [EggProductionsController, 'update'])
+        router.delete('/egg-productions/:id', [EggProductionsController, 'destroy'])
+      })
+      .use(middleware.auth())
   })
-
-  router.group(() => {
-    router.post('/logout', [AuthController, 'logout'])
-    
-    router.resource('users', UsersController).apiOnly().except(['store'])
-    router.resource('cultures', CulturesController).apiOnly()
-    router.resource('animals', AnimalsController).apiOnly()
-    router.resource('coops', CoopsController).apiOnly()
-    router.resource('machines', MachinesController).apiOnly()
-
-    router.patch('/profile/location', [UsersController, 'updateLocation'])
-
-    router.get('/dashboard/resumo', [DashboardController, 'summary'])
-
-    router.post('/cultures/:cultureId/losses',[LossesController, 'store'])
-    router.get('/cultures/:cultureId/losses',[LossesController, 'index'])
-    router.delete('/cultures/:cultureId/losses/:id',[LossesController, 'destroy'])
-
-    router.post('/animals/:animalId/weights', [WeightsController, 'store'])
-    router.get('/animals/:animalId/weights', [WeightsController, 'index'])
-    router.delete('/animals/:animalId/weights/:id', [WeightsController, 'destroy'])
-
-    router.post('/slaughter/settings', [SlaughtersController, 'store'])
-    router.put('/slaughter/settings', [SlaughtersController, 'update'])
-    router.get('/slaughter/settings', [SlaughtersController, 'showSettings'])
-    router.get('/animals/:animalId/slaughter-estimate', [SlaughtersController,'showEstimate'])
-    router.get('/slaughter/estimates', [SlaughtersController, 'index'])
-
-    router.post('/coops/:coopId/egg-productions', [EggProductionsController, 'store'])
-    router.get('/coops/:coopId/egg-productions', [EggProductionsController, 'index'])
-    router.put('/egg-productions/:id', [EggProductionsController, 'update'])
-    router.delete('/egg-productions/:id', [EggProductionsController, 'destroy'])
-  }).use(middleware.auth())
-}).prefix('/api/v1')
-
+  .prefix('/api/v1')

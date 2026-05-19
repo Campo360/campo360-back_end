@@ -4,97 +4,78 @@ import { AnimalService } from '#services/animal_service'
 import { DateTime } from 'luxon'
 
 export default class AnimalsController {
-    async store({ request, response, auth }: HttpContext) {
-        const user = auth.getUserOrFail()
+  async store({ request, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
 
-        try {
-            const data = request.only([
-                  'identification',
-                  'type',
-                  'breed',
-                  'birthDate',
-                  'status'
-            ])
+    try {
+      const data = request.only(['identification', 'type', 'breed', 'birthDate', 'status'])
 
-            const payload = await createAnimalValidator.validate(data)
+      const payload = await createAnimalValidator.validate(data)
 
-            const animal = await AnimalService.create(
-                user.id, 
-                {
-                    ...payload,
-                    birthDate: DateTime.fromJSDate(payload.birthDate)
-                }
-            )
+      const animal = await AnimalService.create(user.id, {
+        ...payload,
+        birthDate: DateTime.fromJSDate(payload.birthDate),
+      })
 
-            return response.created(animal)
-        } catch (error: any) {
-            if(error === 'ANIMAL_IDENTIFICATION_ALREADY_EXISTS') {
-                return response.badRequest({ message: 'Animal já cadastrado'})
-            }
+      return response.created(animal)
+    } catch (error: any) {
+      if (error === 'ANIMAL_IDENTIFICATION_ALREADY_EXISTS') {
+        return response.badRequest({ message: 'Animal já cadastrado' })
+      }
 
-            if(error === 'BIRTH_DATE_CANNOT_BE_FUTURE') {
-                return response.badRequest({ message: 'Data de nascimento do animal não pode ser futura'})
-            }
+      if (error === 'BIRTH_DATE_CANNOT_BE_FUTURE') {
+        return response.badRequest({ message: 'Data de nascimento do animal não pode ser futura' })
+      }
 
-            return response.internalServerError({ message: 'Erro ao cadastrar animal'}, error)
-        }
+      return response.internalServerError({ message: 'Erro ao cadastrar animal' }, error)
+    }
+  }
+
+  async destroy({ params, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    const animal = await AnimalService.delete(params.id, user.id)
+
+    return response.ok({ message: `Animal ${animal.identification} excluído com sucesso` })
+  }
+
+  async update({ request, response, auth, params }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    const data = request.only(['identification', 'type', 'breed', 'birthDate', 'status'])
+
+    const payload = await updateAnimalValidator.validate(data)
+
+    const animal = await AnimalService.update(params.id, user.id, {
+      ...payload,
+      birthDate: payload.birthDate ? DateTime.fromJSDate(payload.birthDate) : undefined,
+    })
+
+    return response.ok(animal)
+  }
+
+  async show({ params, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    const animal = await AnimalService.findById(params.id, user.id)
+
+    return response.ok(animal)
+  }
+
+  async index({ request, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    const filters = {
+      type: request.input('type'),
+      status: request.input('status'),
+      breed: request.input('breed'),
+      search: request.input('search'),
+      page: Number(request.input('page', 1)),
+      limit: Number(request.input('limit', 10)),
     }
 
-    async destroy({ params, response,auth }: HttpContext) {
-        const user = auth.getUserOrFail()
+    const animals = await AnimalService.list(user.id, filters)
 
-        const animal = await AnimalService.delete(params.id, user.id)
-
-        return response.ok({ message: `Animal ${animal.identification} excluído com sucesso`})
-    }
-
-    async update({ request, response, auth, params }: HttpContext) {
-        const user = auth.getUserOrFail()
-
-        const data = request.only([
-            'identification',
-            'type',
-            'breed',
-            'birthDate',
-            'status'
-        ])
-
-        const payload = await updateAnimalValidator.validate(data)
-
-        const animal = await AnimalService.update(
-            params.id, 
-            user.id,
-            {
-                ...payload,
-                birthDate: payload.birthDate ? DateTime.fromJSDate(payload.birthDate) : undefined
-            } 
-        )
-
-        return response.ok(animal)
-    }
-
-    async show({ params, response, auth }: HttpContext) {
-        const user = auth.getUserOrFail()
-
-        const animal = await AnimalService.findById(params.id, user.id)
-
-        return response.ok(animal)
-    }
-
-    async index({ request, response, auth }: HttpContext) {
-        const user = auth.getUserOrFail()
-
-        const filters = {
-              type: request.input('type'),
-              status: request.input('status'),
-              breed: request.input('breed'),
-              search: request.input('search'),
-              page: Number(request.input('page', 1)),
-              limit: Number(request.input('limit', 10))
-        }
-
-        const animals = await AnimalService.list(user.id, filters)
-
-        return response.ok(animals)
-    }
+    return response.ok(animals)
+  }
 }

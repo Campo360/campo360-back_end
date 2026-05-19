@@ -45,7 +45,11 @@ test.group('PasswordResetService.verifyToken', () => {
   })
 
   test('returns null when reset token signature is invalid', ({ assert }) => {
-    const token = makeResetToken('user@example.com', Date.now() + 60_000, `${env.get('APP_KEY')}-wrong`)
+    const token = makeResetToken(
+      'user@example.com',
+      Date.now() + 60_000,
+      `${env.get('APP_KEY')}-wrong`
+    )
 
     const result = PasswordResetService.verifyToken(token)
 
@@ -119,7 +123,10 @@ test.group('PasswordResetService.forgotPassword', (group) => {
     assert.equal(fakeMailer.messages.sent().length, 0)
   })
 
-  test('does not send password reset email when user does not exist', async ({ assert, cleanup }) => {
+  test('does not send password reset email when user does not exist', async ({
+    assert,
+    cleanup,
+  }) => {
     const fakeMailer = mail.fake()
     cleanup(() => mail.restore())
 

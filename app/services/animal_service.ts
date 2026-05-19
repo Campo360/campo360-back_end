@@ -1,19 +1,19 @@
-import Animal from "#models/animal"
-import { DateTime } from "luxon"
-import { animalTypes } from "../constants/animal_types.js"
-import { animalStatus } from "../constants/animal_status.js"
+import Animal from '#models/animal'
+import { DateTime } from 'luxon'
+import type { AnimalTypes } from '../constants/animal_types.js'
+import type { AnimalStatus } from '../constants/animal_status.js'
 
 type AnimalDTO = {
   identification: string
-  type: animalTypes
+  type: AnimalTypes
   breed: string
   birthDate: DateTime
-  status: animalStatus
+  status: AnimalStatus
 }
 
 type AnimalFilters = {
-  type?: animalTypes
-  status?: animalStatus
+  type?: AnimalTypes
+  status?: AnimalStatus
   breed?: string
   search?: string
   page?: number
@@ -37,15 +37,12 @@ export class AnimalService {
 
     return Animal.create({
       ...data,
-      userId
+      userId,
     })
   }
 
   public static async update(id: number, userId: number, payload: Partial<AnimalDTO>) {
-    const animal = await Animal.query()
-      .where('id', id)
-      .where('user_id', userId)
-      .firstOrFail()
+    const animal = await Animal.query().where('id', id).where('user_id', userId).firstOrFail()
 
     animal.merge(payload)
     await animal.save()
@@ -54,10 +51,7 @@ export class AnimalService {
   }
 
   public static async delete(id: number, userId: number) {
-    const animal = await Animal.query()
-      .where('id', id)
-      .where('user_id', userId)
-      .firstOrFail()
+    const animal = await Animal.query().where('id', id).where('user_id', userId).firstOrFail()
 
     await animal.delete()
 
@@ -65,19 +59,14 @@ export class AnimalService {
   }
 
   public static async findById(id: number, userId: number) {
-    return Animal.query()
-      .where('id', id)
-      .where('user_id', userId)
-      .firstOrFail()
+    return Animal.query().where('id', id).where('user_id', userId).firstOrFail()
   }
 
   public static async list(userId: number, filters?: AnimalFilters) {
-      const page = filters?.page ?? 1
-      const limit = filters?.limit ?? 10
+    const page = filters?.page ?? 1
+    const limit = filters?.limit ?? 10
 
-    const query = Animal.query()
-      .where('user_id', userId)
-      .orderBy('created_at', 'desc')
+    const query = Animal.query().where('user_id', userId).orderBy('created_at', 'desc')
 
     if (filters?.type) {
       query.where('type', filters.type)

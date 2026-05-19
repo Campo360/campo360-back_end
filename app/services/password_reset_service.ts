@@ -56,10 +56,7 @@ export class PasswordResetService {
   private static generateToken(email: string): string {
     const expiresAt = Date.now() + 10 * 60 * 1000 // 10 minutos
     const payload = `${email}:${expiresAt}`
-    const sig = crypto
-      .createHmac('sha256', env.get('APP_KEY'))
-      .update(payload)
-      .digest('hex')
+    const sig = crypto.createHmac('sha256', env.get('APP_KEY')).update(payload).digest('hex')
     return Buffer.from(`${payload}:${sig}`).toString('base64url')
   }
 

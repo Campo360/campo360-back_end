@@ -85,11 +85,18 @@ test.group('MailService.sendPasswordReset', () => {
     assert.include(html, '10 minutos')
   })
 
-  test('escapes user name before inserting it into reset email HTML', async ({ assert, cleanup }) => {
+  test('escapes user name before inserting it into reset email HTML', async ({
+    assert,
+    cleanup,
+  }) => {
     const fakeMailer = mail.fake()
     cleanup(() => mail.restore())
 
-    await mailService.sendPasswordReset('recipient@example.com', '<script>alert(1)</script>', 'reset-token')
+    await mailService.sendPasswordReset(
+      'recipient@example.com',
+      '<script>alert(1)</script>',
+      'reset-token'
+    )
 
     const html = String(fakeMailer.messages.sent()[0].nodeMailerMessage.html ?? '')
     assert.include(html, '&lt;script&gt;alert(1)&lt;/script&gt;')

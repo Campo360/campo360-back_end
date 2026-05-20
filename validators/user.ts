@@ -13,8 +13,8 @@ export const createUserValidator = vine.compile(
       .minLength(12)
       .regex(/^(?=.*[A-Z])(?=.*\d).+$/),
     profile_type: vine.number(),
-    city: vine.string(),
-    state: vine.string().maxLength(2),
+    //city: vine.string().optional(),
+    //state: vine.string().maxLength(2),
   })
 )
 

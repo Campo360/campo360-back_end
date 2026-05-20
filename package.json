@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node build/bin/server.js",
     "build": "node ace build",
-    "migrate": "node ace migration:run",
+    "migrate": "node ace migration:run --force",
     "dev": "node ace serve --hmr",
     "test": "node ace test",
     "lint": "eslint .",

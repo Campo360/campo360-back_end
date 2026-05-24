@@ -37,6 +37,7 @@ router
 
         router.resource('users', UsersController).apiOnly().except(['store'])
         router.resource('cultures', CulturesController).apiOnly()
+        router.patch('/cultures/:id/harvest', [CulturesController, 'harvest'])
         router.resource('animals', AnimalsController).apiOnly()
         router.resource('coops', CoopsController).apiOnly()
         router.resource('machines', MachinesController).apiOnly()

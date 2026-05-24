@@ -1,6 +1,7 @@
 import Culture from '#models/culture'
 import { DateTime } from 'luxon'
 import { CultureStatus } from '../constants/culture_status.js'
+import type { CultureType } from '../constants/culture_type.js'
 
 type CultureDTO = {
   cultureName: string
@@ -8,6 +9,7 @@ type CultureDTO = {
   plantingDate: DateTime
   status: CultureStatus
   userId: number
+  cultureType?: CultureType | null
 }
 
 type CultureFilters = {
@@ -38,6 +40,14 @@ export class CultureService {
     culture.merge(payload)
     await culture.save()
 
+    return culture
+  }
+
+  public static async harvest(id: number, userId: number) {
+    const culture = await Culture.query().where('id', id).where('user_id', userId).firstOrFail()
+    culture.status = 'colhida'
+    culture.harvestDate = DateTime.now().startOf('day')
+    await culture.save()
     return culture
   }
 

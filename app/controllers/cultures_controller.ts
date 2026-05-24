@@ -8,7 +8,7 @@ export default class CulturesController {
     const user = auth.getUserOrFail()
 
     try {
-      const data = request.only(['cultureName', 'area', 'plantingDate', 'harvestDays', 'status'])
+      const data = request.only(['cultureName', 'area', 'plantingDate', 'harvestDays', 'status', 'cultureType'])
 
       const payload = await createCultureValidator.validate(data)
 
@@ -28,6 +28,12 @@ export default class CulturesController {
     }
   }
 
+  async harvest({ params, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const culture = await CultureService.harvest(params.id, user.id)
+    return response.ok(culture)
+  }
+
   async destroy({ params, response, auth }: HttpContext) {
     const user = auth.getUserOrFail()
 
@@ -39,7 +45,7 @@ export default class CulturesController {
   async update({ request, response, params, auth }: HttpContext) {
     const user = auth.getUserOrFail()
 
-    const data = request.only(['cultureName', 'area', 'plantingDate', 'harvestDays', 'status'])
+    const data = request.only(['cultureName', 'area', 'plantingDate', 'harvestDays', 'status', 'cultureType'])
 
     const payload = await updateCultureValidator.validate(data)
 

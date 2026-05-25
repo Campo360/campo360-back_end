@@ -4,6 +4,7 @@ import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import Loss from './loss.js'
 import User from './user.js'
 import type { CultureStatus } from '../constants/culture_status.js'
+import type { CultureType } from '../constants/culture_type.js'
 
 export default class Culture extends BaseModel {
   @column({ isPrimary: true })
@@ -35,7 +36,13 @@ export default class Culture extends BaseModel {
   }
 
   @column()
+  declare cultureType: CultureType | null
+
+  @column()
   declare status: CultureStatus
+
+  @column.date()
+  declare harvestDate: DateTime | null
 
   @hasMany(() => Loss)
   declare losses: HasMany<typeof Loss>

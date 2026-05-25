@@ -12,6 +12,8 @@ export default class extends BaseSchema {
       table.date('planting_date')
       table.integer('harvest_days')
       table.string('status').notNullable().defaultTo('ativa')
+      table.string('culture_type').nullable()
+      table.date('harvest_date').nullable()
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

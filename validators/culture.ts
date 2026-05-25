@@ -1,5 +1,6 @@
 import vine from '@vinejs/vine'
 import { CULTURE_STATUS } from '../app/constants/culture_status.js'
+import { CULTURE_TYPE } from '../app/constants/culture_type.js'
 
 export const createCultureValidator = vine.compile(
   vine.object({
@@ -12,6 +13,8 @@ export const createCultureValidator = vine.compile(
     harvestDays: vine.number().min(1),
 
     status: vine.enum(CULTURE_STATUS),
+
+    cultureType: vine.enum(CULTURE_TYPE).optional(),
   })
 )
 
@@ -26,5 +29,7 @@ export const updateCultureValidator = vine.compile(
     harvestDays: vine.number().min(1).optional(),
 
     status: vine.enum(CULTURE_STATUS).optional(),
+
+    cultureType: vine.enum(CULTURE_TYPE).optional(),
   })
 )

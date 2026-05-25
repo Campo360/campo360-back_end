@@ -9,7 +9,7 @@ export default class extends BaseSeeder {
         fullName: 'Lucas',
         email: 'lucas@gmail.com',
         password: '1234',
-        profileType: 0,
+        profileType: 2,
       }
     )
     console.log('User admin created')

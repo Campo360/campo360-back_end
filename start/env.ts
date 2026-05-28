@@ -51,5 +51,16 @@ export default await Env.create(new URL('../', import.meta.url), {
   SMTP_PASS: Env.schema.string(),
   SMTP_FROM: Env.schema.string(),
 
+  /*
+  |----------------------------------------------------------
+  | Variables for configuring Railway Bucket (S3 compatible)
+  |----------------------------------------------------------
+  */
+  AWS_ENDPOINT_URL: Env.schema.string(),
+  AWS_S3_BUCKET_NAME: Env.schema.string(),
+  AWS_DEFAULT_REGION: Env.schema.string(),
+  AWS_ACCESS_KEY_ID: Env.schema.string(),
+  AWS_SECRET_ACCESS_KEY: Env.schema.string(),
+
   APP_URL: Env.schema.string(),
 })

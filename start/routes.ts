@@ -35,6 +35,9 @@ router
       .group(() => {
         router.post('/logout', [AuthController, 'logout'])
 
+        router.post('/users/profile-image', [UsersController, 'uploadProfileImage'])
+        router.delete('/users/profile-image', [UsersController, 'removeProfileImage'])
+
         router.resource('users', UsersController).apiOnly().except(['store'])
         router.resource('cultures', CulturesController).apiOnly()
         router.resource('animals', AnimalsController).apiOnly()
@@ -44,6 +47,15 @@ router
         router.patch('/profile/location', [UsersController, 'updateLocation'])
 
         router.get('/dashboard/resumo', [DashboardController, 'summary'])
+
+        router.post('/animals/:id/image', [AnimalsController, 'uploadImage'])
+        router.delete('/animals/:id/image', [AnimalsController, 'removeImage'])
+
+        router.post('/machines/:id/image', [MachinesController, 'uploadImage'])
+        router.delete('/machines/:id/image', [MachinesController, 'removeImage'])
+
+        router.post('/coops/:id/image', [CoopsController, 'uploadImage'])
+        router.delete('/coops/:id/image', [CoopsController, 'removeImage'])
 
         router.post('/cultures/:cultureId/losses', [LossesController, 'store'])
         router.get('/cultures/:cultureId/losses', [LossesController, 'index'])

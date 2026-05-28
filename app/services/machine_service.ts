@@ -1,4 +1,5 @@
 import Machine from '#models/machine'
+import { ResourceImageService } from '#services/resource_image_service'
 import type { MachineStatus } from '../constants/machine_status.js'
 
 type MachineDTO = {
@@ -93,6 +94,7 @@ export class MachineService {
     const machine = await this.findById(userId, machineId)
 
     await machine.delete()
+    await ResourceImageService.deleteSafely(machine.imagePath)
 
     return machine
   }

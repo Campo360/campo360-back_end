@@ -38,6 +38,9 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare state: string | null
 
+  @column()
+  declare profileImagePath: string | null
+
   @hasMany(() => Culture)
   declare cultures: HasMany<typeof Culture>
 

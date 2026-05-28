@@ -10,6 +10,7 @@ export default class extends BaseSchema {
       table.string('name')
       table.integer('birds_quantity')
       table.string('status').notNullable().defaultTo('ativo')
+      table.string('image_path').nullable()
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

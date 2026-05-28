@@ -30,6 +30,9 @@ export default class Machine extends BaseModel {
   declare serialNumber: string
 
   @column()
+  declare imagePath: string | null
+
+  @column()
   declare status: MachineStatus
 
   @column.dateTime({ autoCreate: true })

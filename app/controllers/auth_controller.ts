@@ -1,5 +1,6 @@
 import User from '#models/user'
 import { PasswordResetService } from '#services/password_reset_service'
+import { ResourceImageService } from '#services/resource_image_service'
 import limiter from '@adonisjs/limiter/services/main'
 import type { HttpContext } from '@adonisjs/core/http'
 import { healthCheckRedis } from '#start/health'
@@ -45,7 +46,7 @@ export default class AuthController {
 
       return response.json({
         message: 'Login successful',
-        user: user,
+        user: await ResourceImageService.serializeUser(user),
         token,
       })
     } catch (error: any) {

@@ -13,6 +13,7 @@ export default class extends BaseSchema {
       table.integer('year')
       table.string('serial_number')
       table.string('status').defaultTo('ativo')
+      table.string('image_path').nullable()
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

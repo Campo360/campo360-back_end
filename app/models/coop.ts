@@ -25,6 +25,9 @@ export default class Coop extends BaseModel {
   declare birdsQuantity: number
 
   @column()
+  declare imagePath: string | null
+
+  @column()
   declare status: CoopStatus
 
   @column.dateTime({ autoCreate: true })

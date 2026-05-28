@@ -1,6 +1,8 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { createAnimalValidator, updateAnimalValidator } from '../../validators/animal.js'
+import { imageUploadValidator } from '../../validators/image.js'
 import { AnimalService } from '#services/animal_service'
+import { ResourceImageService } from '#services/resource_image_service'
 import { DateTime } from 'luxon'
 
 export default class AnimalsController {
@@ -17,7 +19,7 @@ export default class AnimalsController {
         birthDate: DateTime.fromJSDate(payload.birthDate),
       })
 
-      return response.created(animal)
+      return response.created(await ResourceImageService.serializeImageResource(animal))
     } catch (error: any) {
       if (error === 'ANIMAL_IDENTIFICATION_ALREADY_EXISTS') {
         return response.badRequest({ message: 'Animal já cadastrado' })
@@ -51,7 +53,7 @@ export default class AnimalsController {
       birthDate: payload.birthDate ? DateTime.fromJSDate(payload.birthDate) : undefined,
     })
 
-    return response.ok(animal)
+    return response.ok(await ResourceImageService.serializeImageResource(animal))
   }
 
   async show({ params, response, auth }: HttpContext) {
@@ -59,7 +61,7 @@ export default class AnimalsController {
 
     const animal = await AnimalService.findById(params.id, user.id)
 
-    return response.ok(animal)
+    return response.ok(await ResourceImageService.serializeImageResource(animal))
   }
 
   async index({ request, response, auth }: HttpContext) {
@@ -76,6 +78,30 @@ export default class AnimalsController {
 
     const animals = await AnimalService.list(user.id, filters)
 
-    return response.ok(animals)
+    return response.ok(await ResourceImageService.serializeImagePaginator(animals))
+  }
+
+  async uploadImage({ request, params, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { image } = await imageUploadValidator.validate({ image: request.file('image') })
+
+    try {
+      const animal = await ResourceImageService.uploadAnimalImage(user.id, Number(params.id), image)
+
+      return response.ok(animal)
+    } catch (error: any) {
+      if (error.message === 'INVALID_IMAGE_TYPE') {
+        return response.badRequest({ message: 'Imagem deve ser JPEG, PNG ou WEBP' })
+      }
+
+      return response.internalServerError({ message: 'Erro ao enviar imagem do animal' })
+    }
+  }
+
+  async removeImage({ params, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const animal = await ResourceImageService.removeAnimalImage(user.id, Number(params.id))
+
+    return response.ok(animal)
   }
 }

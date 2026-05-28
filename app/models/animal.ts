@@ -28,6 +28,9 @@ export default class Animal extends BaseModel {
   @column()
   declare breed: string
 
+  @column()
+  declare imagePath: string | null
+
   @column.dateTime()
   declare birthDate: DateTime
 

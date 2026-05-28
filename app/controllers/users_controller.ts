@@ -1,5 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { createUserValidator, updateUserValidator } from '../../validators/user.js'
+import { imageUploadValidator } from '../../validators/image.js'
+import { ResourceImageService } from '#services/resource_image_service'
 import User from '#models/user'
 
 export default class UsersController {
@@ -20,7 +22,7 @@ export default class UsersController {
         profileType: payload.profile_type,
       })
 
-      return response.created(user)
+      return response.created(await ResourceImageService.serializeUser(user))
     } catch (error) {
       console.log(error)
       return response.internalServerError({ message: 'Erro ao criar usuário', error })
@@ -37,6 +39,7 @@ export default class UsersController {
 
       const user = await User.findOrFail(params.id)
       await user.delete()
+      await ResourceImageService.deleteSafely(user.profileImagePath)
 
       return response.ok({ message: `Usuário ${user.fullName} excluído com sucesso` })
     } catch (error) {
@@ -65,7 +68,7 @@ export default class UsersController {
 
       await user.save()
 
-      return response.ok(user)
+      return response.ok(await ResourceImageService.serializeUser(user))
     } catch (error) {
       console.log(error)
       return response.status(400).json({ message: 'Erro ao atualizar o usuário', error })
@@ -90,14 +93,33 @@ export default class UsersController {
     try {
       const user = await User.findOrFail(params.id)
 
-      return response.ok({
-        id: user.id,
-        fullName: user.fullName,
-        email: user.email,
-        profileType: user.profileType,
-      })
+      return response.ok(await ResourceImageService.serializeUser(user))
     } catch (error) {
       return response.status(404).json({ message: 'Usuário não encontrado', error })
     }
+  }
+
+  async uploadProfileImage({ request, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { image } = await imageUploadValidator.validate({ image: request.file('image') })
+
+    try {
+      const updatedUser = await ResourceImageService.uploadUserProfileImage(user, image)
+
+      return response.ok(updatedUser)
+    } catch (error: any) {
+      if (error.message === 'INVALID_IMAGE_TYPE') {
+        return response.badRequest({ message: 'Imagem deve ser JPEG, PNG ou WEBP' })
+      }
+
+      return response.internalServerError({ message: 'Erro ao enviar foto de perfil' })
+    }
+  }
+
+  async removeProfileImage({ response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const updatedUser = await ResourceImageService.removeUserProfileImage(user)
+
+    return response.ok(updatedUser)
   }
 }

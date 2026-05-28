@@ -1,4 +1,5 @@
 import Animal from '#models/animal'
+import { ResourceImageService } from '#services/resource_image_service'
 import { DateTime } from 'luxon'
 import type { AnimalTypes } from '../constants/animal_types.js'
 import type { AnimalStatus } from '../constants/animal_status.js'
@@ -64,6 +65,7 @@ export class AnimalService {
     const animal = await Animal.query().where('id', id).where('user_id', userId).firstOrFail()
 
     await animal.delete()
+    await ResourceImageService.deleteSafely(animal.imagePath)
 
     return animal
   }

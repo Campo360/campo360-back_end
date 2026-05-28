@@ -1,6 +1,8 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { CoopService } from '#services/coop_service'
+import { ResourceImageService } from '#services/resource_image_service'
 import { createCoopValidator, updateCoopValidator } from '../../validators/coop.js'
+import { imageUploadValidator } from '../../validators/image.js'
 
 export default class CoopsController {
   async store({ request, response, auth }: HttpContext) {
@@ -17,7 +19,7 @@ export default class CoopsController {
 
       const coop = await CoopService.create(user.id, payload)
 
-      return response.created(coop)
+      return response.created(await ResourceImageService.serializeImageResource(coop))
     } catch (error: any) {
       return response.badRequest({ message: error.message })
     }
@@ -35,7 +37,7 @@ export default class CoopsController {
 
     const coops = await CoopService.list(user.id, filters)
 
-    return response.ok(coops)
+    return response.ok(await ResourceImageService.serializeImagePaginator(coops))
   }
 
   async show({ params, response, auth }: HttpContext) {
@@ -45,7 +47,7 @@ export default class CoopsController {
 
     const coop = await CoopService.findById(user.id, coopId)
 
-    return response.ok(coop)
+    return response.ok(await ResourceImageService.serializeImageResource(coop))
   }
 
   async update({ params, request, response, auth }: HttpContext) {
@@ -67,7 +69,7 @@ export default class CoopsController {
 
       const coop = await CoopService.update(user.id, coopId, payload)
 
-      return response.ok(coop)
+      return response.ok(await ResourceImageService.serializeImageResource(coop))
     } catch (error: any) {
       return response.badRequest({ message: error.message })
     }
@@ -79,6 +81,30 @@ export default class CoopsController {
     const coopId = Number(params.id)
 
     const coop = await CoopService.delete(user.id, coopId)
+
+    return response.ok(coop)
+  }
+
+  async uploadImage({ request, params, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { image } = await imageUploadValidator.validate({ image: request.file('image') })
+
+    try {
+      const coop = await ResourceImageService.uploadCoopImage(user.id, Number(params.id), image)
+
+      return response.ok(coop)
+    } catch (error: any) {
+      if (error.message === 'INVALID_IMAGE_TYPE') {
+        return response.badRequest({ message: 'Imagem deve ser JPEG, PNG ou WEBP' })
+      }
+
+      return response.internalServerError({ message: 'Erro ao enviar imagem do galinheiro' })
+    }
+  }
+
+  async removeImage({ params, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const coop = await ResourceImageService.removeCoopImage(user.id, Number(params.id))
 
     return response.ok(coop)
   }

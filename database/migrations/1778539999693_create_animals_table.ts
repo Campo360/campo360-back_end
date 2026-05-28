@@ -12,6 +12,7 @@ export default class extends BaseSchema {
       table.string('breed')
       table.dateTime('birth_date')
       table.string('status').notNullable().defaultTo('ativo')
+      table.string('image_path').nullable()
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

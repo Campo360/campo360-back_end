@@ -1,4 +1,5 @@
 import Coop from '#models/coop'
+import { ResourceImageService } from '#services/resource_image_service'
 
 type CoopDTO = {
   name: string
@@ -65,6 +66,7 @@ export class CoopService {
     const coop = await this.findById(userId, coopId)
 
     await coop.delete()
+    await ResourceImageService.deleteSafely(coop.imagePath)
 
     return coop
   }

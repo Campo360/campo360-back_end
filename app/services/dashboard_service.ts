@@ -8,6 +8,7 @@ import { SlaughterService } from '#services/slaughter_service'
 
 export class DashboardService {
   public static async summary(userId: number) {
+    try{
     const today = DateTime.now().toSQLDate()
 
     const activeCultures = await Culture.query()
@@ -96,6 +97,10 @@ export class DashboardService {
       losses: {
         total: Number(losses?.$extras.total ?? 0),
       },
+    }
+  } catch(error: any) {
+      console.error('DASHBOARD_SLAUGHTER_ERROR:', error)
+      throw error(error)
     }
   }
 }

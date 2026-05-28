@@ -7,9 +7,8 @@
   "scripts": {
     "start": "node build/bin/server.js",
     "build": "node ace build",
-    "refresh": "node ace migration:refresh --force",
     "migrate": "node ace migration:run --force",
-    "railway:start": "npm run build && npm run migrate && npm run start && npm run refresh",
+    "railway:start": "npm run migrate && npm run start",
     "dev": "node ace serve --hmr",
     "test": "node ace test",
     "lint": "eslint .",

@@ -10,6 +10,9 @@ type AnimalDTO = {
   breed: string
   birthDate: DateTime
   status: AnimalStatus
+  entryDate?: DateTime | null
+  lot?: string | null
+  notes?: string | null
 }
 
 type AnimalFilters = {
@@ -42,6 +45,9 @@ export class AnimalService {
       breed: data.breed,
       birthDate: data.birthDate,
       status: data.status,
+      entryDate: data.entryDate ?? null,
+      lot: data.lot ?? null,
+      notes: data.notes ?? null,
       userId,
     })
   }
@@ -55,7 +61,19 @@ export class AnimalService {
       breed: payload.breed,
       birthDate: payload.birthDate,
       status: payload.status,
+      entryDate: payload.entryDate ?? animal.entryDate,
+      lot: payload.lot ?? animal.lot,
+      notes: payload.notes ?? animal.notes,
     })
+    await animal.save()
+
+    return animal
+  }
+
+  public static async slaughter(id: number, userId: number) {
+    const animal = await Animal.query().where('id', id).where('user_id', userId).firstOrFail()
+
+    animal.merge({ status: 'abatido', slaughterDate: DateTime.now() })
     await animal.save()
 
     return animal

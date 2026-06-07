@@ -6,8 +6,9 @@ export default class extends BaseSchema {
   async up() {
     this.schema.createTable(this.tableName, (table) => {
       table.increments('id')
-      table.integer('coop_id').unsigned().references('id').inTable('coops').onDelete('CASCADE')
-      table.dateTime('production_date')
+      table.integer('user_id').unsigned().references('id').inTable('users').onDelete('CASCADE')
+      table.string('lot').notNullable()
+      table.date('production_date')
       table.integer('eggs_quantity')
       table.integer('broken_eggs')
       table.timestamp('created_at')

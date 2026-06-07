@@ -9,6 +9,16 @@
 
 import router from '@adonisjs/core/services/router'
 import { middleware } from './kernel.js'
+import { createReadStream, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import app from '@adonisjs/core/services/app'
+
+router.get('/uploads/*', ({ request, response }) => {
+  const filePath = request.param('*').join('/')
+  const fullPath = join(app.makePath('storage/uploads'), filePath)
+  if (!existsSync(fullPath)) return response.notFound({ message: 'File not found' })
+  return response.stream(createReadStream(fullPath))
+})
 
 const AuthController = () => import('#controllers/auth_controller')
 const CulturesController = () => import('#controllers/cultures_controller')
@@ -19,6 +29,8 @@ const WeightsController = () => import('#controllers/weights_controller')
 const SlaughtersController = () => import('#controllers/slaughters_controller')
 const CoopsController = () => import('#controllers/coops_controller')
 const EggProductionsController = () => import('#controllers/egg_productions_controller')
+const MilkProductionsController = () => import('#controllers/milk_productions_controller')
+const VaccinesController = () => import('#controllers/vaccines_controller')
 const MachinesController = () => import('#controllers/machines_controller')
 const DashboardController = () => import('#controllers/dashboard_controller')
 
@@ -49,6 +61,8 @@ router
 
         router.get('/dashboard/resumo', [DashboardController, 'summary'])
 
+        router.patch('/animals/:id/slaughter', [AnimalsController, 'slaughter'])
+
         router.post('/animals/:id/image', [AnimalsController, 'uploadImage'])
         router.delete('/animals/:id/image', [AnimalsController, 'removeImage'])
 
@@ -72,10 +86,21 @@ router
         router.get('/animals/:animalId/slaughter-estimate', [SlaughtersController, 'showEstimate'])
         router.get('/slaughter/estimates', [SlaughtersController, 'index'])
 
-        router.post('/coops/:coopId/egg-productions', [EggProductionsController, 'store'])
-        router.get('/coops/:coopId/egg-productions', [EggProductionsController, 'index'])
+        router.post('/egg-productions', [EggProductionsController, 'store'])
+        router.get('/egg-productions', [EggProductionsController, 'index'])
         router.put('/egg-productions/:id', [EggProductionsController, 'update'])
         router.delete('/egg-productions/:id', [EggProductionsController, 'destroy'])
+
+        router.get('/milk-productions', [MilkProductionsController, 'indexAll'])
+        router.post('/animals/:animalId/milk-productions', [MilkProductionsController, 'store'])
+        router.get('/animals/:animalId/milk-productions', [MilkProductionsController, 'index'])
+        router.put('/milk-productions/:id', [MilkProductionsController, 'update'])
+        router.delete('/milk-productions/:id', [MilkProductionsController, 'destroy'])
+
+        router.post('/animals/:animalId/vaccines', [VaccinesController, 'store'])
+        router.get('/animals/:animalId/vaccines', [VaccinesController, 'index'])
+        router.put('/vaccines/:id', [VaccinesController, 'update'])
+        router.delete('/vaccines/:id', [VaccinesController, 'destroy'])
       })
       .use(middleware.auth())
   })

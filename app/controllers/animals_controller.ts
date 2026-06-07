@@ -10,26 +10,41 @@ export default class AnimalsController {
     const user = auth.getUserOrFail()
 
     try {
-      const data = request.only(['identification', 'type', 'breed', 'birthDate', 'status'])
+      const data = request.only([
+        'identification', 'type', 'breed', 'birthDate', 'status',
+        'entryDate', 'lot', 'notes',
+      ])
 
       const payload = await createAnimalValidator.validate(data)
 
       const animal = await AnimalService.create(user.id, {
         ...payload,
         birthDate: DateTime.fromJSDate(payload.birthDate),
+        entryDate: payload.entryDate ? DateTime.fromJSDate(payload.entryDate) : null,
       })
 
       return response.created(await ResourceImageService.serializeImageResource(animal))
     } catch (error: any) {
-      if (error === 'ANIMAL_IDENTIFICATION_ALREADY_EXISTS') {
+      if (error.message === 'ANIMAL_IDENTIFICATION_ALREADY_EXISTS') {
         return response.badRequest({ message: 'Animal já cadastrado' })
       }
 
-      if (error === 'BIRTH_DATE_CANNOT_BE_FUTURE') {
-        return response.badRequest({ message: 'Data de nascimento do animal não pode ser futura' })
+      if (error.message === 'BIRTH_DATE_CANNOT_BE_FUTURE') {
+        return response.badRequest({ message: 'Data de nascimento não pode ser futura' })
       }
 
-      return response.internalServerError({ message: 'Erro ao cadastrar animal' }, error)
+      return response.internalServerError({ message: error.message ?? 'Erro ao cadastrar animal' })
+    }
+  }
+
+  async slaughter({ params, response, auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+
+    try {
+      const animal = await AnimalService.slaughter(params.id, user.id)
+      return response.ok(await ResourceImageService.serializeImageResource(animal))
+    } catch (error: any) {
+      return response.internalServerError({ message: error.message ?? 'Erro ao registrar abate' })
     }
   }
 
@@ -44,13 +59,17 @@ export default class AnimalsController {
   async update({ request, response, auth, params }: HttpContext) {
     const user = auth.getUserOrFail()
 
-    const data = request.only(['identification', 'type', 'breed', 'birthDate', 'status'])
+    const data = request.only([
+      'identification', 'type', 'breed', 'birthDate', 'status',
+      'entryDate', 'lot', 'notes',
+    ])
 
     const payload = await updateAnimalValidator.validate(data)
 
     const animal = await AnimalService.update(params.id, user.id, {
       ...payload,
       birthDate: payload.birthDate ? DateTime.fromJSDate(payload.birthDate) : undefined,
+      entryDate: payload.entryDate ? DateTime.fromJSDate(payload.entryDate) : undefined,
     })
 
     return response.ok(await ResourceImageService.serializeImageResource(animal))
@@ -83,9 +102,10 @@ export default class AnimalsController {
 
   async uploadImage({ request, params, response, auth }: HttpContext) {
     const user = auth.getUserOrFail()
-    const { image } = await imageUploadValidator.validate({ image: request.file('image') })
 
     try {
+      const file = request.file('image')
+      const { image } = await imageUploadValidator.validate({ image: file })
       const animal = await ResourceImageService.uploadAnimalImage(user.id, Number(params.id), image)
 
       return response.ok(animal)
@@ -94,7 +114,7 @@ export default class AnimalsController {
         return response.badRequest({ message: 'Imagem deve ser JPEG, PNG ou WEBP' })
       }
 
-      return response.internalServerError({ message: 'Erro ao enviar imagem do animal' })
+      return response.internalServerError({ message: error.message ?? 'Erro ao enviar imagem do animal' })
     }
   }
 

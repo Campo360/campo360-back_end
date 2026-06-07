@@ -34,8 +34,20 @@ export default class Animal extends BaseModel {
   @column.dateTime()
   declare birthDate: DateTime
 
+  @column.dateTime()
+  declare entryDate: DateTime | null
+
+  @column()
+  declare lot: string | null
+
+  @column()
+  declare notes: string | null
+
   @column()
   declare status: AnimalStatus
+
+  @column.dateTime()
+  declare slaughterDate: DateTime | null
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

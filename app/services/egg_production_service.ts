@@ -1,9 +1,9 @@
 import EggProduction from '#models/egg_production'
-import Coop from '#models/coop'
+import Animal from '#models/animal'
 import { DateTime } from 'luxon'
 
 type EggProductionDTO = {
-  productionDate: DateTime
+  productionDate: string
   eggsQuantity: number
   brokenEggs?: number
 }
@@ -17,8 +17,17 @@ type EggProductionFilters = {
 }
 
 export class EggProductionService {
-  public static async create(userId: number, coopId: number, payload: EggProductionDTO) {
-    const coop = await Coop.query().where('id', coopId).where('user_id', userId).firstOrFail()
+  public static async create(userId: number, lot: string, payload: EggProductionDTO) {
+    const hasAnimals = await Animal.query()
+      .where('user_id', userId)
+      .where('type', 'galinha')
+      .where('lot', lot)
+      .where('status', 'ativo')
+      .first()
+
+    if (!hasAnimals) {
+      throw new Error('LOT_NOT_FOUND_OR_NO_ACTIVE_BIRDS')
+    }
 
     if (payload.eggsQuantity < 0) {
       throw new Error('EGGS_QUANTITY_CANNOT_BE_NEGATIVE')
@@ -28,40 +37,52 @@ export class EggProductionService {
       throw new Error('BROKEN_EGGS_CANNOT_BE_NEGATIVE')
     }
 
-    if (payload.productionDate > DateTime.now()) {
+    if (payload.productionDate > DateTime.now().toSQLDate()!) {
       throw new Error('PRODUCTION_DATE_CANNOT_BE_IN_THE_FUTURE')
     }
 
-    const productionDate = payload.productionDate.toSQLDate()
-
-    if (!productionDate) {
-      throw new Error('INVALID_PRODUCTION_DATE')
-    }
-
     const alreadyExists = await EggProduction.query()
-      .where('coop_id', coop.id)
-      .where('production_date', productionDate)
+      .where('user_id', userId)
+      .where('lot', lot)
+      .where('production_date', payload.productionDate)
       .first()
 
     if (alreadyExists) {
-      throw new Error('COOP_ALREADY_HAS_EGG_PRODUCTION_ON_THIS_DATE')
+      throw new Error('LOT_ALREADY_HAS_EGG_PRODUCTION_ON_THIS_DATE')
     }
 
     return EggProduction.create({
-      coopId: coop.id,
+      userId,
+      lot,
       productionDate: payload.productionDate,
       eggsQuantity: payload.eggsQuantity,
       brokenEggs: payload.brokenEggs ?? 0,
     })
   }
 
-  public static async listByCoop(userId: number, coopId: number, filters?: EggProductionFilters) {
-    const coop = await Coop.query().where('id', coopId).where('user_id', userId).firstOrFail()
+  public static async listAll(userId: number, filters?: EggProductionFilters) {
+    const page = filters?.page ?? 1
+    const limit = filters?.limit ?? 50
 
+    const query = EggProduction.query()
+      .where('user_id', userId)
+      .orderBy('production_date', 'desc')
+
+    if (filters?.date) query.where('production_date', filters.date)
+    if (filters?.startDate) query.where('production_date', '>=', filters.startDate)
+    if (filters?.endDate) query.where('production_date', '<=', filters.endDate)
+
+    return query.paginate(page, limit)
+  }
+
+  public static async listByLot(userId: number, lot: string, filters?: EggProductionFilters) {
     const page = filters?.page ?? 1
     const limit = filters?.limit ?? 10
 
-    const query = EggProduction.query().where('coop_id', coop.id).orderBy('production_date', 'desc')
+    const query = EggProduction.query()
+      .where('user_id', userId)
+      .where('lot', lot)
+      .orderBy('production_date', 'desc')
 
     if (filters?.date) {
       query.where('production_date', filters.date)
@@ -84,13 +105,11 @@ export class EggProductionService {
     payload: Partial<EggProductionDTO>
   ) {
     const production = await EggProduction.query()
-      .join('coops', 'coops.id', 'egg_productions.coop_id')
-      .where('egg_productions.id', productionId)
-      .where('coops.user_id', userId)
-      .select('egg_productions.*')
+      .where('id', productionId)
+      .where('user_id', userId)
       .firstOrFail()
 
-    if (!production.productionDate.hasSame(DateTime.now(), 'day')) {
+    if (production.productionDate !== DateTime.now().toSQLDate()) {
       throw new Error('ONLY_TODAY_PRODUCTION_CAN_BE_UPDATED')
     }
 
@@ -111,10 +130,8 @@ export class EggProductionService {
 
   public static async delete(userId: number, productionId: number) {
     const production = await EggProduction.query()
-      .join('coops', 'coops.id', 'egg_productions.coop_id')
-      .where('egg_productions.id', productionId)
-      .where('coops.user_id', userId)
-      .select('egg_productions.*')
+      .where('id', productionId)
+      .where('user_id', userId)
       .firstOrFail()
 
     await production.delete()

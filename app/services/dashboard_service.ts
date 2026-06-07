@@ -29,26 +29,30 @@ export class DashboardService {
       .count('* as total')
       .first()
 
-    const slaughterEstimates = await SlaughterService.estimateForAll(userId)
+    let slaughterEstimates: { status: string }[] = []
+    try {
+      slaughterEstimates = await SlaughterService.estimateForAll(userId)
+    } catch (_) {
+      // configurações de abate ainda não definidas — retorna zero
+    }
 
     const readyForSlaughter = slaughterEstimates.filter((item) => item.status === 'pronto').length
 
     const nearSlaughter = slaughterEstimates.filter((item) => item.status === 'proximo').length
 
     const eggsToday = await EggProduction.query()
-      .join('coops', 'coops.id', 'egg_productions.coop_id')
-      .where('coops.user_id', userId)
-      .whereRaw('DATE(egg_productions.production_date) = ?', [today])
-      .sum('egg_productions.eggs_quantity as total')
+      .where('user_id', userId)
+      .where('production_date', today)
+      .sum('eggs_quantity as total')
       .first()
 
     const sevenDaysAgo = DateTime.now().minus({ days: 6 }).toSQLDate()
 
     const eggsLast7Days = await EggProduction.query()
-      .join('coops', 'coops.id', 'egg_productions.coop_id')
-      .where('coops.user_id', userId)
-      .whereRaw('DATE(egg_productions.production_date) BETWEEN ? AND ?', [sevenDaysAgo, today])
-      .sum('egg_productions.eggs_quantity as total')
+      .where('user_id', userId)
+      .where('production_date', '>=', sevenDaysAgo!)
+      .where('production_date', '<=', today)
+      .sum('eggs_quantity as total')
       .first()
 
     const activeMachines = await Machine.query()
@@ -99,8 +103,8 @@ export class DashboardService {
       },
     }
   } catch(error: any) {
-      console.error('DASHBOARD_SLAUGHTER_ERROR:', error)
-      throw error(error)
+      console.error('DASHBOARD_ERROR:', error)
+      throw error
     }
   }
 }

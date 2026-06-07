@@ -30,9 +30,7 @@ export default class Culture extends BaseModel {
 
   @computed()
   public get estimatedHarvestDate() {
-    return this.plantingDate.plus({
-      days: this.harvestDays,
-    })
+    return this.plantingDate.plus({ days: this.harvestDays }).toISODate()
   }
 
   @column()

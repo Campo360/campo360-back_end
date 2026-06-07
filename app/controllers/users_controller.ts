@@ -77,16 +77,26 @@ export default class UsersController {
 
   async updateLocation({ request, response, auth }: HttpContext) {
     const user = auth.getUserOrFail()
-    const { city, state } = request.only(['city', 'state'])
+    const { city, state, latitude, longitude } = request.only(['city', 'state', 'latitude', 'longitude'])
 
     if (!city || !state) {
       return response.badRequest({ message: 'Cidade e estado são obrigatórios' })
     }
 
-    user.merge({ city: city.trim(), state: state.trim().toUpperCase() })
+    user.merge({
+      city: city.trim(),
+      state: state.trim().toUpperCase(),
+      latitude: latitude ?? null,
+      longitude: longitude ?? null,
+    })
     await user.save()
 
-    return response.ok({ city: user.city, state: user.state })
+    return response.ok({
+      city: user.city,
+      state: user.state,
+      latitude: user.latitude,
+      longitude: user.longitude,
+    })
   }
 
   async show({ response, params }: HttpContext) {

@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon'
 import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
-import Coop from './coop.js'
+import User from './user.js'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 
 export default class EggProduction extends BaseModel {
@@ -8,13 +8,16 @@ export default class EggProduction extends BaseModel {
   declare id: number
 
   @column()
-  declare coopId: number
+  declare userId: number
 
-  @belongsTo(() => Coop)
-  declare coops: BelongsTo<typeof Coop>
+  @belongsTo(() => User)
+  declare user: BelongsTo<typeof User>
 
-  @column.dateTime()
-  declare productionDate: DateTime
+  @column()
+  declare lot: string
+
+  @column()
+  declare productionDate: string
 
   @column()
   declare eggsQuantity: number

@@ -2,6 +2,8 @@ import vine from '@vinejs/vine'
 
 export const createEggProductionValidator = vine.compile(
   vine.object({
+    lot: vine.string().trim().minLength(1),
+
     productionDate: vine.date(),
 
     eggsQuantity: vine.number().min(0),

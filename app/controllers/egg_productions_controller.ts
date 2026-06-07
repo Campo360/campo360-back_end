@@ -1,5 +1,4 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import { DateTime } from 'luxon'
 import { EggProductionService } from '#services/egg_production_service'
 import {
   createEggProductionValidator,
@@ -7,11 +6,12 @@ import {
 } from '../../validators/egg_production.js'
 
 export default class EggProductionsController {
-  async store({ request, response, auth, params }: HttpContext) {
+  async store({ request, response, auth }: HttpContext) {
     const user = auth.getUserOrFail()
 
     try {
       const data = {
+        lot: request.input('lot'),
         productionDate: request.input('productionDate'),
         eggsQuantity: Number(request.input('eggsQuantity')),
         brokenEggs:
@@ -22,11 +22,10 @@ export default class EggProductionsController {
 
       const payload = await createEggProductionValidator.validate(data)
 
-      const coopId = Number(params.coopId)
-
-      const production = await EggProductionService.create(user.id, coopId, {
-        ...payload,
-        productionDate: DateTime.fromJSDate(payload.productionDate),
+      const production = await EggProductionService.create(user.id, payload.lot, {
+        productionDate: payload.productionDate.toISOString().split('T')[0],
+        eggsQuantity: payload.eggsQuantity,
+        brokenEggs: payload.brokenEggs,
       })
 
       return response.created(production)
@@ -35,21 +34,22 @@ export default class EggProductionsController {
     }
   }
 
-  async index({ request, response, auth, params }: HttpContext) {
+  async index({ request, response, auth }: HttpContext) {
     const user = auth.getUserOrFail()
 
     try {
+      const lot = request.input('lot')
       const filters = {
         date: request.input('date'),
         startDate: request.input('startDate'),
         endDate: request.input('endDate'),
         page: Number(request.input('page', 1)),
-        limit: Number(request.input('limit', 10)),
+        limit: Number(request.input('limit', lot ? 10 : 50)),
       }
 
-      const coopId = Number(params.coopId)
-
-      const productions = await EggProductionService.listByCoop(user.id, coopId, filters)
+      const productions = lot
+        ? await EggProductionService.listByLot(user.id, lot, filters)
+        : await EggProductionService.listAll(user.id, filters)
 
       return response.ok(productions)
     } catch (error: any) {
@@ -78,7 +78,7 @@ export default class EggProductionsController {
       const production = await EggProductionService.update(user.id, productionId, {
         ...payload,
         productionDate: payload.productionDate
-          ? DateTime.fromJSDate(payload.productionDate)
+          ? payload.productionDate.toISOString().split('T')[0]
           : undefined,
       })
 

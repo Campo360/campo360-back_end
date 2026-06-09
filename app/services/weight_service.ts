@@ -30,13 +30,16 @@ export class WeightService {
       throw new Error('INVALID_WEIGHING_DATE')
     }
 
-    const alreadyHasWeightOnDate = await Weight.query()
+    const startOfMonth = payload.weighingDate.startOf('month').toSQLDate()!
+    const endOfMonth = payload.weighingDate.endOf('month').toSQLDate()!
+
+    const alreadyHasWeightInMonth = await Weight.query()
       .where('animal_id', animal.id)
-      .where('weighing_date', weighingDate)
+      .whereBetween('weighing_date', [startOfMonth, endOfMonth])
       .first()
 
-    if (alreadyHasWeightOnDate) {
-      throw new Error('ANIMAL_ALREADY_HAS_WEIGHT_ON_THIS_DATE')
+    if (alreadyHasWeightInMonth) {
+      throw new Error('ANIMAL_ALREADY_HAS_WEIGHT_IN_THIS_MONTH')
     }
 
     const lastWeight = await this.findLastWeight(animal.id)
@@ -55,6 +58,49 @@ export class WeightService {
     })
 
     return { weight, warning }
+  }
+
+  public static async update(
+    userId: number,
+    weightId: number,
+    payload: Partial<WeightDTO>
+  ) {
+    const weight = await Weight.query()
+      .join('animals', 'animals.id', 'weights.animal_id')
+      .where('weights.id', weightId)
+      .where('animals.user_id', userId)
+      .select('weights.*')
+      .firstOrFail()
+
+    if (payload.weight !== undefined && payload.weight <= 0) {
+      throw new Error('WEIGHT_MUST_BE_GREATER_THAN_ZERO')
+    }
+
+    if (payload.weighingDate !== undefined) {
+      if (payload.weighingDate > DateTime.now()) {
+        throw new Error('WEIGHING_DATE_CANNOT_BE_IN_THE_FUTURE')
+      }
+
+      const startOfMonth = payload.weighingDate.startOf('month').toSQLDate()!
+      const endOfMonth = payload.weighingDate.endOf('month').toSQLDate()!
+
+      const conflict = await Weight.query()
+        .where('animal_id', weight.animalId)
+        .whereBetween('weighing_date', [startOfMonth, endOfMonth])
+        .whereNot('id', weightId)
+        .first()
+
+      if (conflict) {
+        throw new Error('ANIMAL_ALREADY_HAS_WEIGHT_IN_THIS_MONTH')
+      }
+    }
+
+    if (payload.weighingDate) weight.weighingDate = payload.weighingDate
+    if (payload.weight !== undefined) weight.weight = payload.weight
+    if (payload.notes !== undefined) weight.notes = payload.notes
+    await weight.save()
+
+    return weight
   }
 
   public static async listByAnimal(userId: number, animalId: number) {

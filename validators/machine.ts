@@ -13,6 +13,18 @@ export const createMachineValidator = vine.compile(
 
     serialNumber: vine.string().trim().minLength(3).maxLength(100),
 
+    hoursOfUse: vine.number().min(0).optional(),
+
+    acquisitionDate: vine.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+
+    nextMaintenanceDate: vine.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+
+    notes: vine.string().trim().maxLength(500).optional(),
+
+    fuelConsumption: vine.number().min(0).optional(),
+
+    efficiency: vine.number().min(0).max(100).optional(),
+
     status: vine.enum(MACHINE_STATUS).optional(),
   })
 )
@@ -28,6 +40,18 @@ export const updateMachineValidator = vine.compile(
     year: vine.number().min(1900).max(new Date().getFullYear()).optional(),
 
     serialNumber: vine.string().trim().minLength(3).maxLength(100).optional(),
+
+    hoursOfUse: vine.number().min(0).optional(),
+
+    acquisitionDate: vine.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+
+    nextMaintenanceDate: vine.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+
+    notes: vine.string().trim().maxLength(500).optional(),
+
+    fuelConsumption: vine.number().min(0).optional(),
+
+    efficiency: vine.number().min(0).max(100).optional(),
 
     status: vine.enum(MACHINE_STATUS).optional(),
   })

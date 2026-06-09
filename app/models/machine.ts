@@ -30,6 +30,24 @@ export default class Machine extends BaseModel {
   declare serialNumber: string
 
   @column()
+  declare hoursOfUse: number | null
+
+  @column()
+  declare acquisitionDate: string | null
+
+  @column()
+  declare nextMaintenanceDate: string | null
+
+  @column()
+  declare notes: string | null
+
+  @column()
+  declare fuelConsumption: number | null
+
+  @column()
+  declare efficiency: number | null
+
+  @column()
   declare imagePath: string | null
 
   @column()

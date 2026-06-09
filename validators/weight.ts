@@ -9,3 +9,13 @@ export const createWeightValidator = vine.compile(
     notes: vine.string().trim().maxLength(500).optional(),
   })
 )
+
+export const updateWeightValidator = vine.compile(
+  vine.object({
+    weighingDate: vine.date().optional(),
+
+    weight: vine.number().min(0.01).optional(),
+
+    notes: vine.string().trim().maxLength(500).optional(),
+  })
+)

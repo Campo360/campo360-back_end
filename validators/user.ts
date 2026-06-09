@@ -29,7 +29,8 @@ export const updateUserValidator = vine.compile(
       .string()
       .trim()
       .minLength(12)
-      .regex(/^(?=.*[A-Z])(?=.*\d).+$/),
+      .regex(/^(?=.*[A-Z])(?=.*\d).+$/)
+      .optional(),
     profile_type: vine.number(),
     city: vine.string().optional(),
     state: vine.string().maxLength(2).optional(),

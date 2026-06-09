@@ -8,6 +8,12 @@ type MachineDTO = {
   manufacturer?: string | null
   year?: number | null
   serialNumber: string
+  hoursOfUse?: number | null
+  acquisitionDate?: string | null
+  nextMaintenanceDate?: string | null
+  notes?: string | null
+  fuelConsumption?: number | null
+  efficiency?: number | null
   status?: MachineStatus
 }
 

@@ -63,8 +63,18 @@ export default class UsersController {
 
     try {
       const payload = await updateUserValidator.validate(request.all())
+      const { password, profile_type, full_name, email, ...rest } = payload
 
-      user.merge({ ...payload, profileType: payload.profile_type })
+      user.merge({
+        ...rest,
+        fullName: full_name,
+        email: email.toLowerCase(),
+        profileType: profile_type,
+      })
+
+      if (password) {
+        user.password = password
+      }
 
       await user.save()
 

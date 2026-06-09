@@ -32,6 +32,8 @@ const EggProductionsController = () => import('#controllers/egg_productions_cont
 const MilkProductionsController = () => import('#controllers/milk_productions_controller')
 const VaccinesController = () => import('#controllers/vaccines_controller')
 const MachinesController = () => import('#controllers/machines_controller')
+const MachineMaintenancesController = () => import('#controllers/machine_maintenances_controller')
+const MachineUsagesController = () => import('#controllers/machine_usages_controller')
 const DashboardController = () => import('#controllers/dashboard_controller')
 
 router
@@ -66,6 +68,14 @@ router
         router.post('/animals/:id/image', [AnimalsController, 'uploadImage'])
         router.delete('/animals/:id/image', [AnimalsController, 'removeImage'])
 
+        router.post('/machines/:machineId/usages', [MachineUsagesController, 'store'])
+        router.get('/machines/:machineId/usages', [MachineUsagesController, 'index'])
+        router.put('/machines/:machineId/usages/:id', [MachineUsagesController, 'update'])
+
+        router.post('/machines/:machineId/maintenances', [MachineMaintenancesController, 'store'])
+        router.get('/machines/:machineId/maintenances', [MachineMaintenancesController, 'index'])
+        router.put('/machines/:machineId/maintenances/:id', [MachineMaintenancesController, 'update'])
+
         router.post('/machines/:id/image', [MachinesController, 'uploadImage'])
         router.delete('/machines/:id/image', [MachinesController, 'removeImage'])
 
@@ -78,6 +88,7 @@ router
 
         router.post('/animals/:animalId/weights', [WeightsController, 'store'])
         router.get('/animals/:animalId/weights', [WeightsController, 'index'])
+        router.put('/animals/:animalId/weights/:id', [WeightsController, 'update'])
         router.delete('/animals/:animalId/weights/:id', [WeightsController, 'destroy'])
 
         router.post('/slaughter/settings', [SlaughtersController, 'store'])

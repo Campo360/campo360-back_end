@@ -57,7 +57,7 @@ export default class MachinesController {
     const machineIdsInMaintenance = new Set(todayMaintenances.map((m) => m.machineId))
 
     const serialized = await ResourceImageService.serializeImagePaginator(machines)
-    serialized.data = serialized.data.map((m) => {
+    serialized.data = serialized.data.map((m: any) => {
       if (machineIdsInMaintenance.has(m.id) && m.status === 'ativo') {
         return { ...m, status: 'manutencao' }
       }
@@ -74,7 +74,7 @@ export default class MachinesController {
     const today = new Date().toISOString().split('T')[0]
 
     const machine = await MachineService.findById(user.id, machineId)
-    const serialized = await ResourceImageService.serializeImageResource(machine)
+    const serialized: any = await ResourceImageService.serializeImageResource(machine)
 
     const todayMaintenance = await MachineMaintenance.query()
       .where('machine_id', machineId)

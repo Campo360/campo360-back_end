@@ -105,11 +105,10 @@ export const CoopFactory = factory
 export const EggProductionFactory = factory
   .define(EggProduction, () => ({
     coopId: 1,
-    productionDate: DateTime.now().minus({ days: 1 }),
+    productionDate: DateTime.now().minus({ days: 1 }).toString(),
     eggsQuantity: 40,
     brokenEggs: 2,
   }))
-  .relation('coops', () => CoopFactory)
   .build()
 
 export const SlaughterSettingFactory = factory
